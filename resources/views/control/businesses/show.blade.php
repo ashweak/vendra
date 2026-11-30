@@ -104,7 +104,7 @@
         @if ($me->can('business.notes'))
             <form method="POST" action="{{ route('control.businesses.note', $business) }}" class="mt-3 flex flex-col gap-2 sm:flex-row">@csrf
                 <label class="sr-only" for="note">New note</label><textarea id="note" name="body" class="input" rows="2" maxlength="2000" required placeholder="Only Control admins see notes"></textarea>
-                <button class="btn btn-secondary btn-sm self-start">Add note</button>
+                <button class="btn btn-secondary btn-sm shrink-0 self-start whitespace-nowrap">Add note</button>
             </form>
         @endif
         <ul class="mt-3 divide-y divide-line">

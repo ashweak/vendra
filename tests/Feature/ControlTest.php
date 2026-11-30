@@ -122,6 +122,8 @@ class ControlTest extends TestCase
         $this->assertSame('DENY', $r->headers->get('X-Frame-Options'));
         $this->assertSame('noindex, nofollow', $r->headers->get('X-Robots-Tag'));
         $this->assertSame('no-store, private', $r->headers->get('Cache-Control'));
+        // Not no-referrer: browsers would then send "Origin: null" on form posts and every change would be refused.
+        $this->assertSame('same-origin', $r->headers->get('Referrer-Policy'));
         $this->assertNotNull(collect($r->headers->getCookies())->first(fn ($c) => $c->getName() === 'vendra_ctl' && $c->isHttpOnly() && $c->getSameSite() === 'strict'));
         $this->assertStringNotContainsString('<script>', $r->getContent());
         $this->assertStringNotContainsString(' style="', $r->getContent());

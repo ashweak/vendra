@@ -28,7 +28,7 @@ class ControlHeaders
         ]).($request->isSecure() ? '; upgrade-insecure-requests' : ''));
         $h->set('X-Frame-Options', 'DENY');
         $h->set('X-Content-Type-Options', 'nosniff');
-        $h->set('Referrer-Policy', 'no-referrer');
+        $h->set('Referrer-Policy', 'same-origin'); // not no-referrer: that makes browsers send "Origin: null" on form posts
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)');
         $h->set('Cross-Origin-Opener-Policy', 'same-origin');
         $h->set('Cross-Origin-Resource-Policy', 'same-origin');
