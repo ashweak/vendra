@@ -5,7 +5,7 @@
                 <x-biz-mark :business="$business" class="h-10 w-10 rounded-full text-sm" />
                 <span class="sr-only truncate font-display text-[15px] font-bold sm:not-sr-only">{{ $business->name }}</span>
             </a>
-            <div class="flex flex-1 items-center justify-center gap-2 text-sm sm:gap-3 lg:gap-1">
+            <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-sm [justify-content:safe_center] sm:gap-3 lg:gap-1">
                 @foreach ($links as [$label, $route, $icon])
                     @php $active = request()->routeIs($route); @endphp
                     <a href="{{ route($route, $business) }}" title="{{ $label }}" aria-label="{{ $label }}" @if($active) aria-current="page" @endif

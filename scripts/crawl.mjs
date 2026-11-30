@@ -157,7 +157,7 @@ async function crawl(browser, role, start, login, signedIn = true) {
             continue;
         }
         const found = [...pageIssues, ...(await checkPage(page))];
-        desktop.set(url, await features(page, true));
+        desktop.set(url, { lang: await page.evaluate(() => document.documentElement.lang), keys: await features(page, true) });
         for (const f of new Set(found)) problems.push(`[${role}] ${u.pathname}${u.search}: ${f}`);
         note(`  ${role} ${status} ${u.pathname}${u.search}${found.length ? '  ✗ ' + found.length : ''}`);
         const links = await page.$$eval('a[href]', as => as.map(a => a.href));
@@ -202,8 +202,15 @@ async function crawl(browser, role, start, login, signedIn = true) {
                 for (const f of new Set([...pageIssues, ...(await checkPage(page))].filter(f => !f.startsWith('page is ')))) problems.push(`${tag}: ${f}`);
             }
             if (d.parity && desktop.has(url)) {
+                const was = desktop.get(url);
+                // Customer pages remember the visitor's language; compare in the language desktop used.
+                if (await page.evaluate(() => document.documentElement.lang) !== was.lang) {
+                    const again = new URL(url); again.searchParams.set('lang', was.lang.startsWith('en') ? 'en' : 'fil');
+                    await page.goto(again.href, { waitUntil: 'networkidle' }).catch(() => null);
+                    await page.goto(url, { waitUntil: 'networkidle' }).catch(() => null);
+                }
                 const have = new Set(await features(page, true));
-                const missing = desktop.get(url).filter(k => !have.has(k));
+                const missing = was.keys.filter(k => !have.has(k));
                 if (missing.length) problems.push(`${tag}: not available on tablet: ${missing.slice(0, 8).join(' · ')}`);
             }
         }
