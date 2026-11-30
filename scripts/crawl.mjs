@@ -11,6 +11,7 @@ const LIMIT = 260; // pages per role
 fs.mkdirSync(OUT, { recursive: true });
 
 const problems = [];
+problems.push = (...items) => { items.forEach(i => console.log('   ✗', i)); return Array.prototype.push.apply(problems, items); };
 const lines = [];
 const note = (...a) => { lines.push(a.join(' ')); console.log(...a); };
 
@@ -73,7 +74,7 @@ async function checkPage(page) {
     });
 }
 
-async function crawl(browser, role, start, login) {
+async function crawl(browser, role, start, login, signedIn = true) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'Asia/Manila' });
     const page = await ctx.newPage();
     let current = '';
@@ -110,7 +111,7 @@ async function crawl(browser, role, start, login) {
         pageIssues.length = 0;
         pages.push(url);
         await page.goto(url, { waitUntil: 'networkidle' }).catch(e => pageIssues.push(`navigation: ${e.message.slice(0, 120)}`));
-        if (new URL(page.url()).pathname.startsWith('/login') && login) {
+        if (signedIn && login && new URL(page.url()).pathname.startsWith('/login') && !u.pathname.startsWith('/login')) {
             problems.push(`[${role}] ${u.pathname} signed the user out (linked from ${from})`);
             await login(page);
             continue;
@@ -164,7 +165,7 @@ await crawl(browser, 'customer', ['/b/lumina-studio/my', '/b/lumina-studio'], as
     await page.check('input[name=confirmed]');
     await page.click('button:has-text("Confirm and submit")');
     await page.waitForLoadState('networkidle');
-});
+}, false);
 await crawl(browser, 'owner', ['/app'], loginAs('owner@lumina.test'));
 await crawl(browser, 'manager', ['/app'], loginAs('manager@lumina.test'));
 await crawl(browser, 'staff', ['/app'], loginAs('joy@lumina.test'));
