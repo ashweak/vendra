@@ -4,7 +4,7 @@
 @section('content')
 @section('back', route('dashboard.service-requests.index'))
 @section('back_label', 'Service requests')
-<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1 font-mono">{{ $sr->reference }}</h1><x-status :value="$sr->status" :label="$sr->statusLabel()" /></div>

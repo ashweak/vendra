@@ -26,7 +26,7 @@
     @endforeach
 </div>
 
-<div class="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
+<div class="mt-8 grid gap-6 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
     @if ($currentBusiness->moduleEnabled('appointments'))
     <section class="card">
         <div class="flex items-center justify-between"><h2 class="h2">Today’s appointments</h2><a href="{{ route('dashboard.appointments.create') }}" class="btn btn-secondary btn-sm">+ Walk-in / phone</a></div>

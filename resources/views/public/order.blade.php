@@ -2,7 +2,7 @@
 @section('title', __('Order').' · '.$business->name)
 @section('content')
 <x-page-head :eyebrow="__('Step 1 of 2 · Details')" title="{{ __('Order products') }}" :intro="__('Set quantities, then review your order. Stock is reserved only after you submit.')" />
-<div class="mt-8 grid gap-10 lg:grid-cols-[1fr_20rem]">
+<div class="mt-8 grid gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
 <form method="POST" action="{{ route('public.order.review', $business) }}" class="min-w-0">
     @csrf
     <div class="card divide-y divide-line p-0">

@@ -5,14 +5,14 @@
 @php $tz = $currentBusiness->timezone; @endphp
 @section('back', route('dashboard.customers.index'))
 @section('back_label', 'Customers')
-<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="space-y-4">
         <div class="card"><h1 class="h1">{{ $customer->name }}</h1><p class="text-sm text-ink-600">{{ $customer->email }} · {{ $customer->phone }}</p><p class="mt-1 text-xs text-ink-500">Customer since {{ local_time($customer->created_at, $tz, 'M j, Y') }}. This record belongs to {{ $currentBusiness->name }} only.</p></div>
         @foreach ([['Appointments', $appointments, 'dashboard.appointments.show'], ['Orders', $orders, 'dashboard.orders.show'], ['Quotations', $quotations, 'dashboard.quotations.show'], ['Service requests', $requests, 'dashboard.service-requests.show']] as [$title, $rows, $route])
             @continue($rows->isEmpty())
             <div class="card"><h2 class="h2">{{ $title }}</h2>
                 <ul class="mt-2 divide-y divide-line text-sm">
-                    @foreach ($rows as $r)<li class="flex items-center gap-3 py-2"><a class="link font-mono" href="{{ route($route, $r->id) }}">{{ $r->reference }}</a><span class="flex-1 truncate text-ink-600">{{ $r->service_name ?? (isset($r->total_cents) ? peso($r->total_cents) : \Illuminate\Support\Str::limit($r->requirements ?? $r->description ?? '', 60)) }}</span><x-status :value="$r->status" :label="$r->statusLabel()" /></li>@endforeach
+                    @foreach ($rows as $r)<li class="flex items-center gap-3 py-2"><a class="link font-mono" href="{{ route($route, $r->id) }}">{{ $r->reference }}</a><span class="min-w-0 flex-1 truncate text-ink-600">{{ $r->service_name ?? (isset($r->total_cents) ? peso($r->total_cents) : \Illuminate\Support\Str::limit($r->requirements ?? $r->description ?? '', 60)) }}</span><x-status :value="$r->status" :label="$r->statusLabel()" /></li>@endforeach
                 </ul>
             </div>
         @endforeach

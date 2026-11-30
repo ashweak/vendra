@@ -5,7 +5,7 @@
 @php $tz = $currentBusiness->timezone; $q = $quote; $canDraft = in_array($q->status, ['submitted', 'under_review', 'awaiting_owner_approval'], true); @endphp
 @section('back', route('dashboard.quotations.index'))
 @section('back_label', 'Quotations')
-<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1 font-mono">{{ $q->reference }}</h1><x-status :value="$q->status" :label="$q->statusLabel()" /></div>
@@ -27,10 +27,10 @@
                     @if ((int) $v->id === (int) $q->accepted_version_id)<span class="badge badge-green">Accepted by customer</span>@endif
                     @if ($v->sent_at)<span class="badge badge-indigo">Sent {{ local_time($v->sent_at, $tz, 'M j') }}</span>@elseif ((int) $v->id === (int) $q->current_version_id)<span class="badge badge-amber">Awaiting owner approval</span>@else<span class="badge badge-gray">Superseded</span>@endif
                 </div>
-                <table class="table mt-2"><tbody>
+                <div class="mt-2 overflow-x-auto"><table class="table"><tbody>
                     @foreach ($v->line_items as $l)<tr><td>{{ $l['quantity'] }} × {{ $l['description'] }}</td><td class="text-right">{{ peso($l['unit_price_cents']) }}</td><td class="text-right">{{ peso($l['line_total_cents']) }}</td></tr>@endforeach
                     <tr><td colspan="2" class="text-right font-semibold">Total</td><td class="text-right font-semibold">{{ peso($v->total_cents) }}</td></tr>
-                </tbody></table>
+                </tbody></table></div>
                 <p class="mt-2 text-xs text-ink-500">Valid until {{ $v->valid_until->toFormattedDateString() }} · drafted by {{ $v->drafter?->name }} @if($v->notes) · {{ $v->notes }} @endif</p>
             </div>
         @endforeach

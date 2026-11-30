@@ -2,7 +2,7 @@
 @section('title', __('Request a quote').' · '.$business->name)
 @section('content')
 <x-page-head :eyebrow="__('Step 1 of 2 · Details')" title="{{ __('Request a quotation') }}" :intro="__('Tell us what you need. The business reviews it and sends a quote you can accept or decline.')" />
-<div class="mt-8 grid gap-10 lg:grid-cols-[1fr_20rem]">
+<div class="mt-8 grid gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
 <form method="POST" action="{{ route('public.quote.review', $business) }}" enctype="multipart/form-data" class="min-w-0">
     @csrf
     <div class="card space-y-4">

@@ -5,7 +5,7 @@
 @if ($services->isEmpty())
     <x-empty title="{{ __('No services available yet') }}">{{ __('Please check back later or ask in the chat.') }}</x-empty>
 @else
-<div class="mt-8 grid gap-10 lg:grid-cols-[1fr_20rem]">
+<div class="mt-8 grid gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
 <form method="POST" action="{{ route('public.book.review', $business) }}" class="min-w-0" id="book-form">
     @csrf
     <div class="card space-y-4">

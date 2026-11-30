@@ -9,10 +9,10 @@
     <div class="mt-4 space-y-2">
         @foreach (['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] as $d => $label)
             @php $h = $hours[$d] ?? null; @endphp
-            <div class="grid grid-cols-[6rem_1fr_1fr] items-center gap-2">
+            <div class="grid grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
                 <span class="text-sm font-medium">{{ $label }}</span>
-                <input type="time" name="days[{{ $d }}][opens_at]" class="input" value="{{ $h && ! $h->is_closed ? substr($h->opens_at, 0, 5) : '' }}" aria-label="{{ $label }} opens">
-                <input type="time" name="days[{{ $d }}][closes_at]" class="input" value="{{ $h && ! $h->is_closed ? substr($h->closes_at, 0, 5) : '' }}" aria-label="{{ $label }} closes">
+                <input type="time" name="days[{{ $d }}][opens_at]" class="input min-w-0 px-2 sm:px-3" value="{{ $h && ! $h->is_closed ? substr($h->opens_at, 0, 5) : '' }}" aria-label="{{ $label }} opens">
+                <input type="time" name="days[{{ $d }}][closes_at]" class="input min-w-0 px-2 sm:px-3" value="{{ $h && ! $h->is_closed ? substr($h->closes_at, 0, 5) : '' }}" aria-label="{{ $label }} closes">
             </div>
         @endforeach
     </div>

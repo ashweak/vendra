@@ -12,23 +12,23 @@
 <div class="mt-4 grid gap-4 lg:grid-cols-2">
     @if ($currentBusiness->moduleEnabled('appointments'))
     <section class="card"><h2 class="h2">Appointments</h2>
-        <table class="table mt-2"><thead><tr><th>Status</th><th class="text-right">Count</th><th class="text-right">Value</th></tr></thead><tbody>
+        <div class="mt-2 overflow-x-auto"><table class="table"><thead><tr><th>Status</th><th class="text-right">Count</th><th class="text-right">Value</th></tr></thead><tbody>
             @foreach (\App\Models\Appointment::STATUSES as $k => $l)
                 @php $r = $appt[$k] ?? null; @endphp
                 <tr><td><x-status :value="$k" :label="$l" /></td><td class="text-right">{{ $r->n ?? 0 }}</td><td class="text-right">{{ peso((int) ($r->value ?? 0)) }}</td></tr>
             @endforeach
-        </tbody></table>
+        </tbody></table></div>
         @if ($byStaff->isNotEmpty())<p class="mt-3 text-sm font-medium">Completed by staff</p><ul class="text-sm text-ink-600">@foreach ($byStaff as $s)<li>{{ $s->name }}: {{ $s->n }}</li>@endforeach</ul>@endif
     </section>
     @endif
     @if ($currentBusiness->moduleEnabled('orders'))
     <section class="card"><h2 class="h2">Orders</h2>
-        <table class="table mt-2"><thead><tr><th>Status</th><th class="text-right">Count</th><th class="text-right">Value</th></tr></thead><tbody>
+        <div class="mt-2 overflow-x-auto"><table class="table"><thead><tr><th>Status</th><th class="text-right">Count</th><th class="text-right">Value</th></tr></thead><tbody>
             @foreach (\App\Models\Order::STATUSES as $k => $l)
                 @php $r = $orders[$k] ?? null; @endphp
                 <tr><td><x-status :value="$k" :label="$l" /></td><td class="text-right">{{ $r->n ?? 0 }}</td><td class="text-right">{{ peso((int) ($r->value ?? 0)) }}</td></tr>
             @endforeach
-        </tbody></table>
+        </tbody></table></div>
     </section>
     @endif
     @if ($currentBusiness->moduleEnabled('quotations') || $currentBusiness->moduleEnabled('service_requests'))
@@ -41,10 +41,10 @@
     @endif
     <section class="card"><h2 class="h2">Conversations & auto-replies</h2>
         <p class="mt-2 text-sm">{{ $conversationCount }} conversations · {{ $handoffs }} handed to staff</p>
-        <table class="table mt-3"><thead><tr><th>Month</th><th class="text-right">Auto-replies</th><th class="text-right">Failures</th><th class="text-right">Tokens</th></tr></thead><tbody>
+        <div class="mt-3 overflow-x-auto"><table class="table"><thead><tr><th>Month</th><th class="text-right">Auto-replies</th><th class="text-right">Failures</th><th class="text-right">Tokens</th></tr></thead><tbody>
             @forelse ($usage as $u)<tr><td>{{ $u->period }}</td><td class="text-right">{{ $u->requests }} / {{ $aiLimit }}</td><td class="text-right">{{ $u->failures }}</td><td class="text-right">{{ number_format($u->tokens) }}</td></tr>
             @empty<tr><td colspan="4" class="text-ink-500">No auto-replies yet.</td></tr>@endforelse
-        </tbody></table>
+        </tbody></table></div>
     </section>
 </div>
 @endsection

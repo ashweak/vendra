@@ -3,7 +3,7 @@
 @section('heading', 'Team')
 @section('content')
 @php $days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; @endphp
-<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="space-y-3">
         @foreach ($members as $m)
             <div class="card">

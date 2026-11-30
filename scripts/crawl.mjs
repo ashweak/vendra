@@ -25,7 +25,7 @@ function normal(href) {
 }
 
 // Page "shape" for limiting near-duplicates: numbers and query values collapse.
-const shapeOf = u => u.pathname.replace(/\/\d+(?=\/|$)/g, '/#') + '?' + [...u.searchParams.keys()].sort().join('&');
+const shapeOf = u => u.pathname.replace(/\/\d+(?=\/|$)/g, '/#') + '?' + [...u.searchParams.keys()].sort().join('&') + (u.searchParams.get('frame') ? u.searchParams.get('layout') : '');
 
 async function checkPage(page) {
     return await page.evaluate(() => {
@@ -35,7 +35,10 @@ async function checkPage(page) {
             const s = getComputedStyle(el);
             return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05 && !el.closest('[hidden],dialog:not([open]),details:not([open]) > :not(summary)');
         };
-        const rgb = c => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+        // Any CSS color (rgb, oklch, color-mix…) → [r, g, b, alpha 0–1], via a 1×1 canvas.
+        const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        const rgb = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
         const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
         const bgOf = el => {
             for (let e = el; e; e = e.parentElement) {
@@ -60,7 +63,8 @@ async function checkPage(page) {
             const text = (el.innerText || el.value || '').trim();
             if (!text) continue;
             const bg = bgOf(el);
-            if (bg && contrast(rgb(getComputedStyle(el).color), bg) < 2) out.push(`hard-to-see text on "${label(el)}"`);
+            const fg = rgb(getComputedStyle(el).color);
+            if (bg && contrast(fg, bg) < 2) out.push(`hard-to-see text on "${label(el)}" (${fg.slice(0, 3)} on ${bg.slice(0, 3)})`);
         }
         // Buttons/links that say nothing to a screen reader.
         for (const el of document.querySelectorAll('button, a[href]')) {
@@ -133,8 +137,21 @@ async function crawl(browser, role, start, login, signedIn = true) {
         const u = new URL(url);
         const r = await page.goto(url, { waitUntil: 'networkidle' }).catch(() => null);
         if (!r || !(r.headers()['content-type'] || '').includes('text/html') || r.status() >= 400) continue;
-        const wide = await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1 ? document.scrollingElement.scrollWidth : 0);
-        if (wide) problems.push(`[${role} phone] ${u.pathname}${u.search}: page is ${wide}px wide on a 390px phone`);
+        const wide = await page.evaluate(() => {
+            if (document.scrollingElement.scrollWidth <= innerWidth + 1) return null;
+            // The outermost elements that stick out past the right edge (their parents fit).
+            const out = [];
+            for (const el of document.body.querySelectorAll('*')) {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.right <= innerWidth + 1) continue;
+                const p = el.parentElement.getBoundingClientRect();
+                if (p.right > innerWidth + 1) continue;
+                out.push(`<${el.tagName.toLowerCase()} class="${(el.getAttribute('class') || '').slice(0, 70)}"> ${Math.round(r.width)}px "${(el.innerText || '').trim().slice(0, 30)}"`);
+                if (out.length === 3) break;
+            }
+            return `${document.scrollingElement.scrollWidth}px wide on a 390px phone — ${out.join(' | ') || 'no single culprit'}`;
+        });
+        if (wide) problems.push(`[${role} phone] ${u.pathname}${u.search}: page is ${wide}`);
     }
     note(`${role}: ${visited} pages checked`);
     await ctx.close();
@@ -151,7 +168,9 @@ const loginAs = email => async page => {
 const browser = await chromium.launch();
 const slugs = ['lumina-studio', 'ganda-beauty', 'kislap-cleaning'];
 // Visitor: landing, sign-in pages, and every customer page of the demo businesses.
-await crawl(browser, 'visitor', ['/', '/login', '/register', '/forgot-password', ...slugs.flatMap(s => [`/b/${s}`, `/b/${s}/privacy`])]);
+await crawl(browser, 'visitor', ['/', '/login', '/register', '/forgot-password', ...slugs.flatMap(s => [`/b/${s}`, `/b/${s}/privacy`]),
+    // Every layout with real data from each business (framed previews don't stick to the session).
+    ...slugs.flatMap(s => ['classic', 'brochure', 'spotlight', 'cafe', 'panel', 'shop'].map(l => `/b/${s}?frame=1&layout=${l}`))]);
 // Customer: places a booking request first, then walks their pages (result, my bookings, chat).
 await crawl(browser, 'customer', ['/b/lumina-studio/my', '/b/lumina-studio'], async page => {
     await page.goto(`${BASE}/b/lumina-studio/book`);

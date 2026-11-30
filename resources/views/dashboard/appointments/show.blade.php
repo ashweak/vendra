@@ -5,14 +5,14 @@
 @php $tz = $currentBusiness->timezone; $a = $appointment; @endphp
 @section('back', route('dashboard.appointments.index', ['date' => local_time($a->starts_at, $tz, 'Y-m-d')]))
 @section('back_label', 'Appointments')
-<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1">{{ $a->service_name }}</h1><x-status :value="$a->status" :label="$a->statusLabel()" /></div>
             <p class="font-mono text-sm text-ink-500">{{ $a->reference }}</p>
             <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div><dt class="text-ink-500">When</dt><dd class="font-medium">{{ local_time($a->starts_at, $tz, 'l, F j, Y') }}<br>{{ local_time($a->starts_at, $tz, 'g:i A') }} – {{ local_time($a->ends_at, $tz, 'g:i A') }}</dd></div>
-                <div><dt class="text-ink-500">Customer</dt><dd class="font-medium">{{ $a->customer?->name }} <x-returning :customer="$a->customer" :current="$a" />@if ($a->customer) <a href="{{ route('dashboard.customers.show', $a->customer->id) }}" class="link text-xs font-normal">History</a>@endif<br><span class="font-normal text-ink-600">{{ $a->customer?->phone }} {{ $a->customer?->email }}</span></dd></div>
+                <div><dt class="text-ink-500">Customer</dt><dd class="font-medium">{{ $a->customer?->name }} <x-returning :customer="$a->customer" :current="$a" />@if ($a->customer && $currentMembership->can('customers.all')) <a href="{{ route('dashboard.customers.show', $a->customer->id) }}" class="link text-xs font-normal">History</a>@endif<br><span class="font-normal text-ink-600">{{ $a->customer?->phone }} {{ $a->customer?->email }}</span></dd></div>
                 <div><dt class="text-ink-500">Staff</dt><dd>{{ $a->staff?->name ?? 'Any' }}</dd></div>
                 <div><dt class="text-ink-500">Agreed price</dt><dd>{{ peso($a->price_cents) }}</dd></div>
                 <div><dt class="text-ink-500">Source</dt><dd>{{ ucfirst(str_replace('_', '-', $a->source)) }} @if($a->creator) · by {{ $a->creator->name }} @endif</dd></div>
