@@ -131,7 +131,7 @@ await page.goto(`${BASE}/app/settings/appearance`); await shot(page, '10b-settin
 // Eye button → preview window (sandboxed customer page), phone width, then the X closes it.
 await page.click('[data-preview-layout="panel"]');
 await page.waitForSelector('#preview-dialog[open]');
-await page.frameLocator('#preview-frame').locator('[data-layout="panel"]').waitFor({ state: 'attached', timeout: 15000 });
+await page.frameLocator('#preview-frame').locator('html[data-layout="panel"]').waitFor({ state: 'attached', timeout: 15000 });
 await page.waitForTimeout(500); await shot(page, '10e-appearance-preview-desktop', false);
 await page.click('#preview-dialog [data-width="phone"]'); await page.waitForTimeout(400); await shot(page, '10f-appearance-preview-phone', false);
 await page.click('#preview-dialog [data-preview-close]');
