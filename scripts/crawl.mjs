@@ -1,0 +1,180 @@
+// Walks every page a visitor, customer, staff member, manager, owner and platform admin can reach by
+// following links, and fails on anything broken: server errors, dead links, links to pages that role
+// can't open, script errors, missing files, controls you can't see, and pages wider than the screen.
+// Writes screenshots/crawl-report.txt. Run against a seeded app: node scripts/crawl.mjs
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000';
+const OUT = 'screenshots';
+const LIMIT = 260; // pages per role
+fs.mkdirSync(OUT, { recursive: true });
+
+const problems = [];
+const lines = [];
+const note = (...a) => { lines.push(a.join(' ')); console.log(...a); };
+
+// Never follow these: they sign you out, are machine endpoints, or only differ by an endless query.
+const SKIP = [/\/logout/, /\/webhooks\//, /\/push\/latest/, /\/slots\b/, /\/chat$/, /\/email\/verify\//, /\/reset-password\//, /\.ics$/, /\/r\/[^/]+$/];
+
+function normal(href) {
+    const u = new URL(href, BASE);
+    u.hash = '';
+    return u;
+}
+
+// Page "shape" for limiting near-duplicates: numbers and query values collapse.
+const shapeOf = u => u.pathname.replace(/\/\d+(?=\/|$)/g, '/#') + '?' + [...u.searchParams.keys()].sort().join('&');
+
+async function checkPage(page) {
+    return await page.evaluate(() => {
+        const out = [];
+        const visible = el => {
+            const r = el.getBoundingClientRect();
+            const s = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05 && !el.closest('[hidden],dialog:not([open]),details:not([open]) > :not(summary)');
+        };
+        const rgb = c => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+        const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const bgOf = el => {
+            for (let e = el; e; e = e.parentElement) {
+                const c = rgb(getComputedStyle(e).backgroundColor);
+                if ((c[3] ?? 1) > 0.5) return c;
+                if (getComputedStyle(e).backgroundImage !== 'none') return null; // gradient/photo: can't judge
+            }
+            return [255, 255, 255, 1];
+        };
+        const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const label = el => (el.getAttribute('aria-label') || el.innerText || el.value || el.name || el.id || el.tagName).trim().slice(0, 40);
+
+        for (const el of document.querySelectorAll('button, a.btn, [role=button], input:not([type=hidden]), select, textarea')) {
+            if (!visible(el) || el.closest('.sr-only')) continue;
+            const r = el.getBoundingClientRect();
+            if (el.type !== 'checkbox' && el.type !== 'radio' && (r.width < 16 || r.height < 16)) out.push(`tiny control "${label(el)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+            if (el.type === 'file') {
+                const b = getComputedStyle(el, '::file-selector-button');
+                if ((rgb(b.backgroundColor)[3] ?? 1) < 0.5 && b.borderStyle === 'none') out.push(`file picker "${label(el)}" has no visible button`);
+                continue;
+            }
+            const text = (el.innerText || el.value || '').trim();
+            if (!text) continue;
+            const bg = bgOf(el);
+            if (bg && contrast(rgb(getComputedStyle(el).color), bg) < 2) out.push(`hard-to-see text on "${label(el)}"`);
+        }
+        // Buttons/links that say nothing to a screen reader.
+        for (const el of document.querySelectorAll('button, a[href]')) {
+            if (!visible(el)) continue;
+            const name = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.querySelector('img[alt]')?.alt || '').trim();
+            if (!name) out.push(`unnamed ${el.tagName.toLowerCase()} ${el.outerHTML.slice(0, 80)}`);
+        }
+        if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push(`page is ${document.scrollingElement.scrollWidth}px wide in a ${innerWidth}px window`);
+        if (/(Whoops|Undefined (variable|array key|index)|ErrorException|SQLSTATE|Call to undefined|\{\{|@endif|@foreach)/.test(document.body.innerText)) out.push('raw error or template text on page');
+        return out;
+    });
+}
+
+async function crawl(browser, role, start, login) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'Asia/Manila' });
+    const page = await ctx.newPage();
+    let current = '';
+    const pageIssues = [];
+    page.on('pageerror', e => pageIssues.push(`script error: ${String(e).slice(0, 160)}`));
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pageIssues.push(`console error: ${m.text().slice(0, 160)}`); });
+    page.on('response', r => { if (r.status() >= 400 && r.request().resourceType() !== 'document' && new URL(r.url()).origin === new URL(BASE).origin) pageIssues.push(`${r.status()} for ${r.request().resourceType()} ${new URL(r.url()).pathname}`); });
+    if (login) await login(page);
+
+    const seen = new Set();
+    const pages = [];
+    const shapes = new Map();
+    const queue = start.map(s => [normal(s).href, '(start)']);
+    let visited = 0;
+    while (queue.length && visited < LIMIT) {
+        const [url, from] = queue.shift();
+        if (seen.has(url)) continue;
+        seen.add(url);
+        const u = new URL(url);
+        const shape = shapeOf(u);
+        shapes.set(shape, (shapes.get(shape) || 0) + 1);
+        if (shapes.get(shape) > 2) continue;
+        current = url;
+        // Check the response first so downloads (CSV, JSON, ICS) aren't opened as pages.
+        const head = await ctx.request.get(url, { maxRedirects: 5 }).catch(e => ({ status: () => 0, headers: () => ({}), err: e }));
+        const status = head.status();
+        const type = (head.headers()['content-type'] || '');
+        visited++;
+        if (status >= 400 || status === 0) {
+            problems.push(`[${role}] ${status} ${u.pathname}${u.search} (linked from ${from})`);
+            continue;
+        }
+        if (!type.includes('text/html')) { note(`  ${role} ${status} ${type.split(';')[0]} ${u.pathname}`); continue; }
+        pageIssues.length = 0;
+        pages.push(url);
+        await page.goto(url, { waitUntil: 'networkidle' }).catch(e => pageIssues.push(`navigation: ${e.message.slice(0, 120)}`));
+        if (new URL(page.url()).pathname.startsWith('/login') && login) {
+            problems.push(`[${role}] ${u.pathname} signed the user out (linked from ${from})`);
+            await login(page);
+            continue;
+        }
+        const found = [...pageIssues, ...(await checkPage(page))];
+        for (const f of new Set(found)) problems.push(`[${role}] ${u.pathname}${u.search}: ${f}`);
+        note(`  ${role} ${status} ${u.pathname}${u.search}${found.length ? '  ✗ ' + found.length : ''}`);
+        const links = await page.$$eval('a[href]', as => as.map(a => a.href));
+        for (const l of links) {
+            const n = normal(l);
+            if (n.origin !== new URL(BASE).origin || SKIP.some(r => r.test(n.pathname))) continue;
+            if (!seen.has(n.href)) queue.push([n.href, u.pathname + u.search]);
+        }
+    }
+
+    // Phone width: every HTML page again, for sideways scrolling and unreachable controls.
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const url of pages) {
+        const u = new URL(url);
+        const r = await page.goto(url, { waitUntil: 'networkidle' }).catch(() => null);
+        if (!r || !(r.headers()['content-type'] || '').includes('text/html') || r.status() >= 400) continue;
+        const wide = await page.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1 ? document.scrollingElement.scrollWidth : 0);
+        if (wide) problems.push(`[${role} phone] ${u.pathname}${u.search}: page is ${wide}px wide on a 390px phone`);
+    }
+    note(`${role}: ${visited} pages checked`);
+    await ctx.close();
+}
+
+const loginAs = email => async page => {
+    await page.goto(`${BASE}/login`);
+    await page.fill('#email', email);
+    await page.fill('#password', 'password');
+    await page.click('button:has-text("Sign in")');
+    await page.waitForLoadState('networkidle');
+};
+
+const browser = await chromium.launch();
+const slugs = ['lumina-studio', 'ganda-beauty', 'kislap-cleaning'];
+// Visitor: landing, sign-in pages, and every customer page of the demo businesses.
+await crawl(browser, 'visitor', ['/', '/login', '/register', '/forgot-password', ...slugs.flatMap(s => [`/b/${s}`, `/b/${s}/privacy`])]);
+// Customer: places a booking request first, then walks their pages (result, my bookings, chat).
+await crawl(browser, 'customer', ['/b/lumina-studio/my', '/b/lumina-studio'], async page => {
+    await page.goto(`${BASE}/b/lumina-studio/book`);
+    await page.selectOption('#service', { index: 1 });
+    const d = new Date(); d.setDate(d.getDate() + 3); if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+    await page.fill('#date', d.toISOString().slice(0, 10)); await page.dispatchEvent('#date', 'change');
+    await page.waitForSelector('#slots button', { timeout: 8000 });
+    await page.locator('#slots button').last().click();
+    await page.fill('#name', 'Crawl Tester'); await page.fill('#email', 'crawl@example.test'); await page.fill('#phone', '0918 555 0101');
+    await page.click('button:has-text("Review booking")');
+    await page.check('input[name=confirmed]');
+    await page.click('button:has-text("Confirm and submit")');
+    await page.waitForLoadState('networkidle');
+});
+await crawl(browser, 'owner', ['/app'], loginAs('owner@lumina.test'));
+await crawl(browser, 'manager', ['/app'], loginAs('manager@lumina.test'));
+await crawl(browser, 'staff', ['/app'], loginAs('joy@lumina.test'));
+await crawl(browser, 'retail owner', ['/app'], loginAs('owner@ganda.test'));
+await crawl(browser, 'cleaning owner', ['/app'], loginAs('owner@kislap.test'));
+await crawl(browser, 'platform admin', ['/admin', '/app'], loginAs('admin@vendra.test'));
+await browser.close();
+
+const unique = [...new Set(problems)];
+fs.writeFileSync(`${OUT}/crawl-report.txt`, (unique.length ? unique.join('\n') : 'No problems found.') + '\n\n' + lines.join('\n') + '\n');
+console.log(`\n${unique.length} problem(s)`);
+unique.forEach(p => console.log(' ✗', p));
+process.exit(unique.length ? 1 : 0);

@@ -7,6 +7,9 @@ on:
       - 'resources/views/**'
       - 'public/css/**'
       - 'scripts/screenshots.mjs'
+      - 'scripts/crawl.mjs'
+      - 'routes/**'
+      - 'app/**'
       - '.github/workflows/screenshots.yml'
 
 permissions:
@@ -38,6 +41,9 @@ jobs:
           node-version: '22'
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node scripts/screenshots.mjs
+      - name: Walk every page as each role
+        if: always()
+        run: node scripts/crawl.mjs
       - if: always()
         run: cp storage/logs/*.log screenshots/ 2>/dev/null || true
       - name: Publish screenshots to the 'screenshots' branch
