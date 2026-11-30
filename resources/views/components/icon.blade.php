@@ -32,6 +32,7 @@ $paths = [
     'x' => 'M6 6l12 12M18 6L6 18',
     'monitor' => 'M3 4h18v12H3zM8 20h8M12 16v4',
     'mobile' => 'M7 2h10v20H7zM11 18h2',
+    'tablet' => 'M4 3h16v18H4zM11 18h2',
 ];
 @endphp
 <svg {{ $attributes->merge(['class' => $class]) }} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $paths[$name] ?? $paths['spark'] }}"/></svg>

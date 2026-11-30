@@ -90,13 +90,14 @@
             <p id="preview-title" class="min-w-0 flex-1 truncate text-sm font-semibold">Preview</p>
             <div class="flex rounded-full border border-line p-0.5" role="group" aria-label="Preview width">
                 <button type="button" data-width="full" aria-pressed="true" class="flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium aria-pressed:bg-ink-900 aria-pressed:text-white"><x-icon name="monitor" class="h-4 w-4" /><span class="hidden sm:inline">Desktop</span></button>
+                <button type="button" data-width="tablet" aria-pressed="false" class="flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium aria-pressed:bg-ink-900 aria-pressed:text-white"><x-icon name="tablet" class="h-4 w-4" /><span class="hidden sm:inline">Tablet</span></button>
                 <button type="button" data-width="phone" aria-pressed="false" class="flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium aria-pressed:bg-ink-900 aria-pressed:text-white"><x-icon name="mobile" class="h-4 w-4" /><span class="hidden sm:inline">Phone</span></button>
             </div>
             <button type="button" data-preview-use class="btn btn-primary hidden min-h-9 px-4 py-1.5 text-xs sm:inline-flex">Select this look</button>
             <button type="button" data-preview-close class="flex h-9 w-9 items-center justify-center rounded-full text-ink-700 hover:bg-ink-50" aria-label="Close preview" title="Close (Esc)"><x-icon name="x" class="h-5 w-5" /></button>
         </div>
-        <div class="flex min-h-0 flex-1 justify-center overflow-hidden bg-ink-50 p-0 data-[width=phone]:p-4" id="preview-stage" data-width="full">
-            <iframe id="preview-frame" title="Customer page preview" sandbox="allow-same-origin" loading="lazy" class="h-full w-full border-0 bg-white" data-phone-class="max-w-[390px] rounded-[28px] ring-8 ring-ink-900"></iframe>
+        <div class="flex min-h-0 flex-1 justify-center overflow-hidden bg-ink-50 p-0 data-[width=phone]:p-4 data-[width=tablet]:p-4" id="preview-stage" data-width="full">
+            <iframe id="preview-frame" title="Customer page preview" sandbox="allow-same-origin" loading="lazy" class="h-full w-full border-0 bg-white" data-phone-class="max-w-[390px] rounded-[28px] ring-8 ring-ink-900" data-tablet-class="max-w-[820px] rounded-[22px] ring-[10px] ring-ink-900"></iframe>
         </div>
     </div>
 </dialog>
@@ -121,7 +122,8 @@
     const frame = document.getElementById('preview-frame');
     const stage = document.getElementById('preview-stage');
     const title = document.getElementById('preview-title');
-    const phoneClasses = frame.dataset.phoneClass.split(' ');
+    // Device frames: Phone 390px, Tablet 820px (iPad Air width), Desktop fills the window.
+    const devices = { phone: frame.dataset.phoneClass.split(' '), tablet: frame.dataset.tabletClass.split(' ') };
     let shown = null;
     const checked = name => form.querySelector('input[name=' + name + ']:checked')?.value;
     function open(layout, palette) {
@@ -138,9 +140,10 @@
     dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
     dialog.querySelector('[data-preview-close]').addEventListener('click', close);
     dialog.querySelectorAll('[data-width]').forEach(btn => btn.addEventListener('click', () => {
-        const phone = btn.dataset.width === 'phone';
-        stage.dataset.width = btn.dataset.width;
-        phoneClasses.forEach(c => frame.classList.toggle(c, phone));
+        const size = btn.dataset.width;
+        stage.dataset.width = size;
+        Object.entries(devices).forEach(([name, classes]) => classes.forEach(c => frame.classList.remove(c)));
+        (devices[size] || []).forEach(c => frame.classList.add(c));
         dialog.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     }));
     dialog.querySelector('[data-preview-use]').addEventListener('click', () => {

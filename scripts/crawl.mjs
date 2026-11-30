@@ -78,6 +78,41 @@ async function checkPage(page) {
     });
 }
 
+// Everything a person can use on the page: links (by address) and controls (by name/label/text).
+// open = also open folded menus/sections first, as someone on a smaller screen would.
+async function features(page, open) {
+    if (open) {
+        const menu = page.locator('label[for="nav-toggle"][aria-label="Open menu"]');
+        if (await menu.count() && await menu.first().isVisible()) { await menu.first().click(); await page.waitForTimeout(350); }
+        await page.evaluate(() => document.querySelectorAll('details:not([open])').forEach(d => { d.open = true; }));
+        await page.waitForTimeout(100);
+    }
+    return await page.evaluate(() => {
+        const keys = new Set();
+        const shown = el => {
+            if (el.closest('.sr-only,[aria-hidden="true"],dialog:not([open])')) return false;
+            const r = el.getBoundingClientRect();
+            const st = getComputedStyle(el);
+            if (r.width < 2 || r.height < 2 || r.right <= 0 || r.bottom <= -5000 || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
+            for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display === 'none') return false;
+            return true;
+        };
+        const txt = el => (el.getAttribute('aria-label') || el.getAttribute('name') || el.innerText || el.value || el.getAttribute('title') || '').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 40);
+        for (const a of document.querySelectorAll('a[href]')) {
+            if (!shown(a)) continue;
+            const u = new URL(a.href, location.href);
+            if (u.origin === location.origin) { if (u.pathname === location.pathname && u.search === location.search) continue; keys.add('link ' + u.pathname + u.search); }
+            else keys.add('link ' + u.href);
+        }
+        for (const el of document.querySelectorAll('button, input:not([type=hidden]), select, textarea')) {
+            if (!shown(el) && !(el.matches('input[type=radio],input[type=checkbox]') && el.closest('label') && shown(el.closest('label')))) continue;
+            const k = txt(el);
+            if (k) keys.add(el.tagName.toLowerCase() + ' ' + k);
+        }
+        return [...keys];
+    });
+}
+
 async function crawl(browser, role, start, login, signedIn = true) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'Asia/Manila' });
     const page = await ctx.newPage();
@@ -90,6 +125,7 @@ async function crawl(browser, role, start, login, signedIn = true) {
 
     const seen = new Set();
     const pages = [];
+    const desktop = new Map();
     const shapes = new Map();
     const queue = start.map(s => [normal(s).href, '(start)']);
     let visited = 0;
@@ -121,6 +157,7 @@ async function crawl(browser, role, start, login, signedIn = true) {
             continue;
         }
         const found = [...pageIssues, ...(await checkPage(page))];
+        desktop.set(url, await features(page, true));
         for (const f of new Set(found)) problems.push(`[${role}] ${u.pathname}${u.search}: ${f}`);
         note(`  ${role} ${status} ${u.pathname}${u.search}${found.length ? '  ✗ ' + found.length : ''}`);
         const links = await page.$$eval('a[href]', as => as.map(a => a.href));
@@ -131,27 +168,45 @@ async function crawl(browser, role, start, login, signedIn = true) {
         }
     }
 
-    // Phone width: every HTML page again, for sideways scrolling and unreachable controls.
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const url of pages) {
-        const u = new URL(url);
-        const r = await page.goto(url, { waitUntil: 'networkidle' }).catch(() => null);
-        if (!r || !(r.headers()['content-type'] || '').includes('text/html') || r.status() >= 400) continue;
-        const wide = await page.evaluate(() => {
-            if (document.scrollingElement.scrollWidth <= innerWidth + 1) return null;
-            // The outermost elements that stick out past the right edge (their parents fit).
-            const out = [];
-            for (const el of document.body.querySelectorAll('*')) {
-                const r = el.getBoundingClientRect();
-                if (r.width === 0 || r.right <= innerWidth + 1) continue;
-                const p = el.parentElement.getBoundingClientRect();
-                if (p.right > innerWidth + 1) continue;
-                out.push(`<${el.tagName.toLowerCase()} class="${(el.getAttribute('class') || '').slice(0, 70)}"> ${Math.round(r.width)}px "${(el.innerText || '').trim().slice(0, 30)}"`);
-                if (out.length === 3) break;
+    // Tablets (portrait and landscape) and a phone: every page again. Tablets must offer everything the
+    // desktop page offers (after opening the menu and folded sections) and pass the same checks.
+    const devices = [
+        { name: 'tablet portrait', width: 768, height: 1024, parity: true, full: true },
+        { name: 'tablet landscape', width: 1024, height: 768, parity: true, full: true },
+        { name: 'phone', width: 390, height: 844, parity: false, full: false },
+    ];
+    for (const d of devices) {
+        await page.setViewportSize({ width: d.width, height: d.height });
+        for (const url of pages) {
+            const u = new URL(url);
+            pageIssues.length = 0;
+            const r = await page.goto(url, { waitUntil: 'networkidle' }).catch(() => null);
+            if (!r || !(r.headers()['content-type'] || '').includes('text/html') || r.status() >= 400) continue;
+            const wide = await page.evaluate((w) => {
+                if (document.scrollingElement.scrollWidth <= innerWidth + 1) return null;
+                // The outermost elements that stick out past the right edge (their parents fit).
+                const out = [];
+                for (const el of document.body.querySelectorAll('*')) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width === 0 || r.right <= innerWidth + 1) continue;
+                    const p = el.parentElement.getBoundingClientRect();
+                    if (p.right > innerWidth + 1) continue;
+                    out.push(`<${el.tagName.toLowerCase()} class="${(el.getAttribute('class') || '').slice(0, 70)}"> ${Math.round(r.width)}px "${(el.innerText || '').trim().slice(0, 30)}"`);
+                    if (out.length === 3) break;
+                }
+                return `${document.scrollingElement.scrollWidth}px wide on a ${w}px screen — ${out.join(' | ') || 'no single culprit'}`;
+            }, d.width);
+            const tag = `[${role} ${d.name}] ${u.pathname}${u.search}`;
+            if (wide) problems.push(`${tag}: page is ${wide}`);
+            if (d.full) {
+                for (const f of new Set([...pageIssues, ...(await checkPage(page))].filter(f => !f.startsWith('page is ')))) problems.push(`${tag}: ${f}`);
             }
-            return `${document.scrollingElement.scrollWidth}px wide on a 390px phone — ${out.join(' | ') || 'no single culprit'}`;
-        });
-        if (wide) problems.push(`[${role} phone] ${u.pathname}${u.search}: page is ${wide}`);
+            if (d.parity && desktop.has(url)) {
+                const have = new Set(await features(page, true));
+                const missing = desktop.get(url).filter(k => !have.has(k));
+                if (missing.length) problems.push(`${tag}: not available on tablet: ${missing.slice(0, 8).join(' · ')}`);
+            }
+        }
     }
     note(`${role}: ${visited} pages checked`);
     await ctx.close();

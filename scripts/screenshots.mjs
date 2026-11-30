@@ -186,6 +186,31 @@ await page.context().clearCookies();
 await login(page, 'admin@vendra.test');
 await page.goto(`${BASE}/admin`); await shot(page, '22-admin');
 await dctx.close();
+
+// Tablet (iPad portrait 768 and landscape 1024): customer pages and the dashboard.
+for (const [tag, viewport] of [['portrait', { width: 768, height: 1024 }], ['landscape', { width: 1024, height: 768 }]]) {
+  const tctx = await browser.newContext({ viewport, timezoneId: 'Asia/Manila', hasTouch: true });
+  const tp = await tctx.newPage();
+  tp.on('pageerror', e => errors.push(String(e)));
+  await tp.goto(BASE); await shot(tp, `30-tablet-${tag}-landing`, false);
+  await tp.goto(`${BASE}/b/lumina-studio`); await shot(tp, `31-tablet-${tag}-public-home`);
+  await tp.goto(`${BASE}/b/lumina-studio/book`); await shot(tp, `32-tablet-${tag}-book`, false);
+  await tp.goto(`${BASE}/b/ganda-beauty?frame=1&layout=shop`); await shot(tp, `33-tablet-${tag}-shop`, false);
+  await login(tp, 'owner@lumina.test');
+  await tp.goto(`${BASE}/app`); await shot(tp, `34-tablet-${tag}-overview`);
+  // The menu button opens the full sidebar on tablets.
+  await tp.click('label[aria-label="Open menu"]'); await tp.waitForTimeout(400); await shot(tp, `35-tablet-${tag}-menu`, false);
+  if (!(await tp.locator('aside a:has-text("Settings")').isVisible())) throw new Error(`Tablet ${tag}: menu did not open`);
+  await tp.goto(`${BASE}/app/conversations`);
+  await tp.locator('main a.card').first().click(); await shot(tp, `36-tablet-${tag}-conversation`, false);
+  await tp.goto(`${BASE}/app/settings/appearance`);
+  await tp.click('[data-preview-current]'); await tp.waitForSelector('#preview-dialog[open]');
+  await tp.click('#preview-dialog [data-width="tablet"]'); await tp.waitForTimeout(600); await shot(tp, `37-tablet-${tag}-appearance-preview`, false);
+  await tp.keyboard.press('Escape');
+  await tp.goto(`${BASE}/app/settings/photos`); await shot(tp, `38-tablet-${tag}-settings`, false);
+  await tp.goto(`${BASE}/app/catalog`); await shot(tp, `39-tablet-${tag}-catalog`, false);
+  await tctx.close();
+}
 await browser.close();
 
 fs.writeFileSync(`${OUT}/page-errors.txt`, errors.join('\n') || 'none');

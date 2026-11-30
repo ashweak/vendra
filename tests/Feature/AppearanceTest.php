@@ -103,7 +103,8 @@ class AppearanceTest extends TestCase
         $owner = $this->addMember($b, 'owner');
         $page = $this->actingAs($owner)->get(route('dashboard.settings.appearance'))->assertOk()
             ->assertSee('id="preview-dialog"', false)->assertSee('aria-label="Close preview"', false)
-            ->assertSee('sandbox="allow-same-origin"', false)->assertSee('data-preview-current', false);
+            ->assertSee('sandbox="allow-same-origin"', false)->assertSee('data-preview-current', false)
+            ->assertSeeInOrder(['data-width="full"', 'data-width="tablet"', 'data-width="phone"'], false);
         foreach (array_keys(Appearance::LAYOUTS) as $key) {
             $page->assertSee('data-preview-layout="'.$key.'"', false);
         }
