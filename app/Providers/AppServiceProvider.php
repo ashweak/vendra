@@ -16,6 +16,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Vendra Control sign-in, step-up and recovery: each attempt is two requests (options + answer).
+        \Illuminate\Support\Facades\RateLimiter::for('control-login', fn (\Illuminate\Http\Request $r) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute((int) config('control.login_per_minute'))->by('control-m:'.$r->ip()),
+            \Illuminate\Cache\RateLimiting\Limit::perHour((int) config('control.login_per_hour'))->by('control-h:'.$r->ip()),
+        ]);
+
         Paginator::defaultView('pagination.vendra');
         Paginator::defaultSimpleView('pagination.vendra');
 

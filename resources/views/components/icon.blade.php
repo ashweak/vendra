@@ -33,6 +33,13 @@ $paths = [
     'monitor' => 'M3 4h18v12H3zM8 20h8M12 16v4',
     'mobile' => 'M7 2h10v20H7zM11 18h2',
     'tablet' => 'M4 3h16v18H4zM11 18h2',
+    'store' => 'M4 10h16v10H4zM3 10l2-6h14l2 6M9 20v-5h6v5',
+    'server' => 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+    'lifebuoy' => 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
+    'key' => 'M15 7a4 4 0 11-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0115 7zM16 9h.01',
+    'dots' => 'M5 12h.01M12 12h.01M19 12h.01',
+    'logout' => 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+    'alert' => 'M12 3l10 18H2zM12 10v4M12 17h.01',
 ];
 @endphp
 <svg {{ $attributes->merge(['class' => $class]) }} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $paths[$name] ?? $paths['spark'] }}"/></svg>

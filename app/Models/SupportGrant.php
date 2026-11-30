@@ -18,7 +18,7 @@ class SupportGrant extends Model
 
     public function admin(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(User::class, 'admin_user_id');
+        return $this->belongsTo(\App\Models\Control\Admin::class, 'control_admin_id');
     }
 
     public function isActive(): bool

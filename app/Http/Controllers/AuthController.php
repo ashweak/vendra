@@ -31,13 +31,18 @@ class AuthController extends Controller
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
+        if (Auth::user()->locked_at) {
+            Auth::logout();
+
+            return back()->withErrors(['email' => 'This account is locked. Contact Vendra support.']);
+        }
         if (Auth::user()->isDisabled()) {
             Auth::logout();
 
             return back()->withErrors(['email' => 'This account has been disabled.']);
         }
 
-        return redirect()->intended(Auth::user()->is_platform_admin && ! Auth::user()->memberships()->exists() ? route('admin.index') : route('dashboard.overview'));
+        return redirect()->intended(route('dashboard.overview'));
     }
 
     public function showRegister()

@@ -1,5 +1,5 @@
 {{-- Header: info strip + main row (Café, Shop). Shop adds a search box. --}}
-<header class="sticky top-0 z-30">
+<header class="sticky top-0 z-30 max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:bg-paper max-sm:pb-[env(safe-area-inset-bottom)]">
     <div class="bg-ink-900 text-[12px] text-white">
         <div class="mx-auto flex h-8 max-w-6xl items-center justify-center gap-3 px-4 sm:justify-between sm:px-8">
             <span class="flex items-center gap-2 truncate"><span class="h-1.5 w-1.5 shrink-0 rounded-full {{ str_starts_with($statusLine, 'Open') ? 'bg-sun' : 'bg-white/40' }}"></span>{{ $statusLine }}</span>

@@ -15,3 +15,8 @@ Schedule::command('vendra:backup')->dailyAt('18:15')->withoutOverlapping() // 02
 
 // Public demo only (the command does nothing otherwise): fresh fictional data every 6 hours.
 Schedule::command('vendra:demo-reset')->everySixHours();
+
+// Vendra Control: delayed changes (also run whenever Control or Vendra is used) and the nightly audit check.
+Schedule::command('control:run-pending')->everyMinute()->withoutOverlapping();
+Schedule::command('control:verify-audit')->dailyAt('18:40') // 02:40 Manila
+    ->when(fn () => (string) config('control.path') !== '' && ! config('control.demo'));

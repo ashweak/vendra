@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
@@ -215,12 +214,15 @@ Route::prefix('app')->name('dashboard.')->middleware(['auth', 'mfa', 'business']
     });
 });
 
-// ------------------------------------------------------------------ Platform administration
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'mfa', 'platform'])->group(function () {
-    Route::get('/', [AdminController::class, 'index'])->name('index');
-    Route::get('logs', [AdminController::class, 'logs'])->name('logs');
-    Route::get('businesses/{business}', [AdminController::class, 'show'])->name('show');
-    Route::put('businesses/{business}/subscription', [AdminController::class, 'updateSubscription'])->name('subscription')->middleware('demo.lock');
-    Route::post('businesses/{business}/payments', [AdminController::class, 'recordPayment'])->name('payment')->middleware('demo.lock');
-    Route::post('businesses/{business}/status', [AdminController::class, 'setStatus'])->name('status')->middleware('demo.lock');
-});
+// ------------------------------------------------------------------ Decoys
+// The old admin address and common scanner targets. Every hit is logged for Vendra Control, and an
+// address that keeps probing is refused by Control for a day. Real administration is Vendra Control.
+foreach (config('control.decoys') as $decoy) {
+    if (strtok($decoy, '/') === config('control.path')) {
+        continue; // never shadow Control itself
+    }
+    Route::any(str_ends_with($decoy, '/*') ? substr($decoy, 0, -2).'/{rest}' : $decoy, \App\Http\Controllers\DecoyController::class)
+        ->where('rest', '.*')
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
+}
+

@@ -13,7 +13,6 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
-    protected $attributes = ['is_platform_admin' => false];
 
     protected $fillable = ['name', 'email', 'password'];
 
@@ -24,7 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_platform_admin' => 'boolean',
+            'locked_at' => 'datetime',
             'mfa_secret' => 'encrypted',
             'mfa_enabled_at' => 'datetime',
             'disabled_at' => 'datetime',
@@ -48,10 +47,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->memberships()->where('business_id', $id)->where('is_active', true)->first();
     }
 
-    /** Owners and platform admins must use MFA (P7). */
+    /** Owners must use MFA (P7). Vendra Control admins use passkeys in their own app. */
     public function requiresMfa(): bool
     {
-        if ($this->is_platform_admin || $this->memberships()->where('role', 'owner')->where('is_active', true)->exists()) {
+        if ($this->memberships()->where('role', 'owner')->where('is_active', true)->exists()) {
             return true;
         }
 

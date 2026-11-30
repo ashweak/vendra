@@ -26,12 +26,12 @@
             @endforeach
         </div>
     </section>
-    <section class="card">
+    <section class="card" id="support">
         <h2 class="h2">Platform support access</h2>
         <p class="hint">Vendra support can’t see your business content unless you grant time-limited access. Every access is logged and you can revoke it anytime.</p>
         @if ($admins->isNotEmpty())
         <form method="POST" action="{{ route('dashboard.settings.support.grant') }}" class="mt-3 space-y-2">@csrf
-            <select name="admin_user_id" class="input" aria-label="Support person">@foreach ($admins as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select>
+            <select name="control_admin_id" class="input" aria-label="Support person">@foreach ($admins as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select>
             <select name="hours" class="input" aria-label="Duration"><option value="1">1 hour</option><option value="4">4 hours</option><option value="24">24 hours</option><option value="72">3 days</option></select>
             <input name="reason" class="input" placeholder="Why? e.g. help with booking issue" required>
             <button class="btn btn-secondary btn-sm">Grant access</button>

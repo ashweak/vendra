@@ -29,7 +29,7 @@ class AuditLogger
 
         return AuditLog::create([
             'business_id' => $businessId,
-            'actor_type' => $actorType ?? ($user ? ($user->is_platform_admin && ! $businessId ? 'platform' : 'user') : 'system'),
+            'actor_type' => $actorType ?? ($user ? 'user' : 'system'),
             'actor_id' => $actorId ?? $user?->id,
             'action' => $action,
             'subject_type' => $subject ? class_basename($subject) : null,

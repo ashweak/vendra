@@ -1,5 +1,5 @@
 {{-- Header: full-width bar with underlined tabs (Brochure, Panel). --}}
-<header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+<header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:border-t max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]">
     <nav class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-8" aria-label="{{ __('Business') }}">
         <a href="{{ route('public.home', $business) }}" class="flex min-w-0 shrink-0 items-center gap-2.5">
             <x-biz-mark :business="$business" class="h-9 w-9 rounded-lg text-sm" />

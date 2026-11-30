@@ -32,7 +32,7 @@
         ? __('Open today · :from – :to', ['from' => \Carbon\Carbon::parse($todayRow->opens_at)->format('g:i A'), 'to' => \Carbon\Carbon::parse($todayRow->closes_at)->format('g:i A')])
         : __('Closed today');
 @endphp
-<div class="flex min-h-dvh flex-col bg-paper">
+<div class="flex min-h-dvh flex-col bg-paper max-sm:pb-28">
     @include('public.partials.header-'.$chrome[0])
     @php $previewing = \App\Support\Appearance::framed() ? [] : \App\Support\Appearance::preview($business); @endphp
     @if ($previewing)

@@ -86,8 +86,9 @@ from the real app in GitHub Actions on every change to the script.
   separately), activity log, CSV exports, team and schedules, onboarding checklist, closure with a 30-day
   export window.
 
-**Platform admin**
-- Accounts, plans and usage records, verified Vendra fee payments, suspension, and an admin log.
+**Vendra Control** (the platform owner's separate admin app — see "Vendra Control" below)
+- Businesses, plans and verified fee payments, users, support access, system health, security center.
+- Passkey-only sign-in, its own cookie and headers, a hash-chained audit log, delayed risky changes.
 - **No access to business content** unless the owner grants a time-limited, logged, revocable support grant.
 
 **Auto-assistant rules** (P6)
@@ -99,6 +100,38 @@ from the real app in GitHub Actions on every change to the script.
 - Monthly limits per business, rate and concurrency limits, and an owner warning at 80%.
 - Forms and staff replies keep working when auto-replies are off, at their limit, or failing.
 - It checks the conversation state before replying, so it never replies over a staff member who took over.
+
+## Vendra Control (platform admin)
+
+A separate admin app inside this repo for whoever runs Vendra. It shares the database but nothing an
+attacker could reuse: its own secret address, its own admin accounts (owners and staff can never sign in),
+its own session cookie and stricter security headers (no inline scripts, no framing).
+
+- **Passkeys only.** No passwords or SMS codes. Every sign-in needs a fingerprint, face or device PIN on a
+  device you hold, and look-alike sites can't use your passkey. Risky actions need a fresh tap (5 minutes).
+- **Sections** (bottom navigation): Overview, Businesses (plans, verified fee payments, notes, suspend),
+  Users (lock, sign out everywhere, reset two-step sign-in), Support (only under an owner's grant),
+  System (health checks, jobs, backups), Security (passkeys, sessions, waiting changes, probes, admins).
+- **Roles:** Super admin, Support, Billing, Auditor (read-only).
+- **Delays:** suspending a business waits 15 minutes; adding, removing or changing admins waits 24 hours.
+  Each is emailed as an alert and can be cancelled meanwhile.
+- **Audit log:** every action, hash-chained. An edited or deleted row fails the check and Control turns read-only.
+- **Decoys:** `/admin`, `/wp-login.php`, `/.env` and similar return 404 and are logged; repeat probers are blocked.
+- **Lockdown:** `CONTROL_LOCKDOWN=true` blocks every Control sign-in and change at once.
+- **Recovery:** 10 one-time codes; using one waits 24 hours and emails a cancel link.
+
+Set it up (server with a persistent database):
+
+```bash
+# 1. In your environment: a long random path, an alert inbox, and an audit key
+CONTROL_PATH=ctl-<random>   CONTROL_ALERT_EMAIL=you@example.com   CONTROL_AUDIT_KEY=<random>
+# 2. Create yourself (prints a one-time link, valid 30 minutes)
+php artisan control:admin you@example.com "Your Name"
+# 3. Open the link on your phone, create the passkey, and keep the recovery codes offline.
+#    Then add a second passkey (laptop or security key) under Security.
+```
+
+The public demo resets its database, so there Control shows a read-only demo viewer with fictional data.
 
 ## Tech
 
@@ -189,9 +222,9 @@ Emails (tracking links, staff alerts) are written to `storage/logs/laravel.log`.
 | Lumina Hair & Nail Studio (`/b/lumina-studio`) — appointments, quotations | owner@lumina.test | manager@lumina.test, joy@lumina.test, ken@lumina.test (staff) |
 | Ganda Beauty Hub (`/b/ganda-beauty`) — orders | owner@ganda.test | |
 | Kislap Home Cleaning (`/b/kislap-cleaning`) — service requests, quotations, appointments | owner@kislap.test | |
-| Platform admin | admin@vendra.test | |
+| Vendra Control | read-only demo viewer (button on `/control/login`) | |
 
-Owners and the admin must set up an authenticator app (TOTP) on first sign-in. For a quick local demo only, you
+Owners must set up an authenticator app (TOTP) on first sign-in. For a quick local demo only, you
 can set `VENDRA_ENFORCE_MFA=false`.
 
 ### Tests and assistant evaluation

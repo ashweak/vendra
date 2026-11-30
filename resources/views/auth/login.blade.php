@@ -13,7 +13,7 @@
     <div class="mt-6 rounded-2xl bg-sun-soft p-4 text-sm">
         <p class="font-semibold">Demo accounts <span class="font-normal text-ink-600">(password: <code>password</code>)</span></p>
         <div class="mt-3 grid gap-2">
-            @foreach (['owner@lumina.test' => 'Salon owner', 'manager@lumina.test' => 'Salon manager', 'joy@lumina.test' => 'Salon staff', 'owner@ganda.test' => 'Shop owner', 'owner@kislap.test' => 'Cleaning owner', 'admin@vendra.test' => 'Platform admin'] as $email => $role)
+            @foreach (['owner@lumina.test' => 'Salon owner', 'manager@lumina.test' => 'Salon manager', 'joy@lumina.test' => 'Salon staff', 'owner@ganda.test' => 'Shop owner', 'owner@kislap.test' => 'Cleaning owner'] as $email => $role)
                 <button type="button" class="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-left hover:ring-1 hover:ring-ink-300" data-demo="{{ $email }}">
                     <span>{{ $role }}</span><span class="text-xs text-ink-500">{{ $email }}</span>
                 </button>

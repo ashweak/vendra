@@ -31,6 +31,9 @@ jobs:
           cp .env.example .env
           sed -i 's/^DB_CONNECTION=mysql/DB_CONNECTION=sqlite/; s/^DB_DATABASE=vendra/# DB_DATABASE=/; s/^VENDRA_ENFORCE_MFA=true/VENDRA_ENFORCE_MFA=false/' .env
           php artisan key:generate
+          # Vendra Control on a secret path; passkeys need the host name localhost (not an IP).
+          echo "CONTROL_PATH=ctl-ci" >> .env
+          sed -i 's|^APP_URL=.*|APP_URL=http://localhost:8000|' .env
           touch database/database.sqlite
           php artisan storage:link
           php artisan migrate --seed --force
@@ -40,10 +43,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: node scripts/screenshots.mjs
+      - name: Screenshots
+        run: |
+          php artisan control:admin ci-admin@example.test "CI Admin" --url-only > /tmp/enrol-shots.txt
+          node scripts/screenshots.mjs
       - name: Walk every page as each role
         if: always()
-        run: node scripts/crawl.mjs
+        run: |
+          php artisan control:admin ci-crawl@example.test "CI Crawl" --url-only > /tmp/enrol-crawl.txt
+          node scripts/crawl.mjs
       - if: always()
         run: cp storage/logs/*.log screenshots/ 2>/dev/null || true
       - name: Publish screenshots to the 'screenshots' branch

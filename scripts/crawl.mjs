@@ -18,8 +18,8 @@ const note = (...a) => { lines.push(a.join(' ')); console.log(...a); };
 // Never follow these: they sign you out, are machine endpoints, or only differ by an endless query.
 const SKIP = [/\/logout/, /\/webhooks\//, /\/push\/latest/, /\/slots\b/, /\/chat$/, /\/email\/verify\//, /\/reset-password\//, /\.ics$/, /\/r\/[^/]+$/];
 
-function normal(href) {
-    const u = new URL(href, BASE);
+function normal(href, base = BASE) {
+    const u = new URL(href, base);
     u.hash = '';
     return u;
 }
@@ -113,21 +113,21 @@ async function features(page, open) {
     });
 }
 
-async function crawl(browser, role, start, login, signedIn = true) {
+async function crawl(browser, role, start, login, signedIn = true, base = BASE) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'Asia/Manila' });
     const page = await ctx.newPage();
     let current = '';
     const pageIssues = [];
     page.on('pageerror', e => pageIssues.push(`script error: ${String(e).slice(0, 160)}`));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pageIssues.push(`console error: ${m.text().slice(0, 160)}`); });
-    page.on('response', r => { if (r.status() >= 400 && r.request().resourceType() !== 'document' && new URL(r.url()).origin === new URL(BASE).origin) pageIssues.push(`${r.status()} for ${r.request().resourceType()} ${new URL(r.url()).pathname}`); });
+    page.on('response', r => { if (r.status() >= 400 && r.request().resourceType() !== 'document' && new URL(r.url()).origin === new URL(base).origin) pageIssues.push(`${r.status()} for ${r.request().resourceType()} ${new URL(r.url()).pathname}`); });
     if (login) await login(page);
 
     const seen = new Set();
     const pages = [];
     const desktop = new Map();
     const shapes = new Map();
-    const queue = start.map(s => [normal(s).href, '(start)']);
+    const queue = start.map(s => [normal(s, base).href, '(start)']);
     let visited = 0;
     while (queue.length && visited < LIMIT) {
         const [url, from] = queue.shift();
@@ -151,7 +151,7 @@ async function crawl(browser, role, start, login, signedIn = true) {
         pageIssues.length = 0;
         pages.push(url);
         await page.goto(url, { waitUntil: 'networkidle' }).catch(e => pageIssues.push(`navigation: ${e.message.slice(0, 120)}`));
-        if (signedIn && login && new URL(page.url()).pathname.startsWith('/login') && !u.pathname.startsWith('/login')) {
+        if (signedIn && login && new URL(page.url()).pathname.endsWith('/login') && !u.pathname.endsWith('/login')) {
             problems.push(`[${role}] ${u.pathname} signed the user out (linked from ${from})`);
             await login(page);
             continue;
@@ -162,8 +162,8 @@ async function crawl(browser, role, start, login, signedIn = true) {
         note(`  ${role} ${status} ${u.pathname}${u.search}${found.length ? '  ✗ ' + found.length : ''}`);
         const links = await page.$$eval('a[href]', as => as.map(a => a.href));
         for (const l of links) {
-            const n = normal(l);
-            if (n.origin !== new URL(BASE).origin || SKIP.some(r => r.test(n.pathname))) continue;
+            const n = normal(l, base);
+            if (n.origin !== new URL(base).origin || SKIP.some(r => r.test(n.pathname))) continue;
             if (!seen.has(n.href)) queue.push([n.href, u.pathname + u.search]);
         }
     }
@@ -252,7 +252,18 @@ await crawl(browser, 'manager', ['/app'], loginAs('manager@lumina.test'));
 await crawl(browser, 'staff', ['/app'], loginAs('joy@lumina.test'));
 await crawl(browser, 'retail owner', ['/app'], loginAs('owner@ganda.test'));
 await crawl(browser, 'cleaning owner', ['/app'], loginAs('owner@kislap.test'));
-await crawl(browser, 'platform admin', ['/admin', '/app'], loginAs('admin@vendra.test'));
+// Vendra Control as a Super admin, signed in with a virtual passkey (passkeys need a host name, so localhost).
+const CTL = process.env.CONTROL_BASE || 'http://localhost:8000/ctl-ci';
+await crawl(browser, 'control admin', [`${CTL}/`], async page => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    await page.goto(fs.readFileSync(process.env.CONTROL_CRAWL_ENROL_FILE || '/tmp/enrol-crawl.txt', 'utf8').trim());
+    await page.click('[data-passkey-start]');
+    await page.waitForURL(/\/codes$/, { timeout: 15000 });
+    await page.click("text=I've saved them");
+    await page.waitForLoadState('networkidle');
+}, true, new URL(CTL).origin);
 await browser.close();
 
 const unique = [...new Set(problems)];

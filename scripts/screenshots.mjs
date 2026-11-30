@@ -183,9 +183,56 @@ await login(page, 'manager@lumina.test');
 await page.goto(`${BASE}/app/settings/profile`); await shot(page, '21-manager-forbidden-settings');
 await page.context().clearCookies();
 
-await login(page, 'admin@vendra.test');
-await page.goto(`${BASE}/admin`); await shot(page, '22-admin');
+// The old admin address is now a logged decoy.
+await page.context().clearCookies();
+const decoy = await page.goto(`${BASE}/admin`);
+if (decoy.status() !== 404) throw new Error(`/admin should be a 404 decoy, got ${decoy.status()}`);
 await dctx.close();
+
+// ---------------------------------------------------------------- Vendra Control (passkeys via Chrome's virtual authenticator)
+// Passkeys need a real host name (not an IP), so Control is opened on localhost.
+const CTL = process.env.CONTROL_BASE || 'http://localhost:8000/ctl-ci';
+const enrolUrl = fs.readFileSync(process.env.CONTROL_ENROL_FILE || '/tmp/enrol-shots.txt', 'utf8').trim();
+const cctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'Asia/Manila' });
+const cp = await cctx.newPage();
+cp.on('pageerror', e => errors.push('control: ' + String(e)));
+cp.on('console', m => { if (m.type() === 'error') errors.push('control console: ' + m.text()); });
+cp.on('dialog', d => d.accept());
+const cdp = await cctx.newCDPSession(cp);
+await cdp.send('WebAuthn.enable');
+await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+await cp.goto(`${CTL}/login`); await shot(cp, '40-control-login', false);
+await cp.goto(enrolUrl); await shot(cp, '41-control-enrol', false);
+await cp.fill('[data-passkey-name]', 'CI virtual key');
+await cp.click('[data-passkey-start]');
+await cp.waitForURL(/\/codes$/, { timeout: 15000 }); await shot(cp, '42-control-recovery-codes', false);
+await cp.click('text=I\'ve saved them');
+await cp.waitForURL(new RegExp(CTL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?$'));
+await shot(cp, '43-control-overview');
+const bar = await cp.evaluate(() => { const r = document.querySelector('nav[aria-label="Control"] > div').getBoundingClientRect(); return { bottom: Math.round(innerHeight - r.bottom), top: Math.round(r.top) }; });
+if (bar.bottom > 24 || bar.top < innerHeight / 2) throw new Error('Control navigation is not at the bottom of the screen: ' + JSON.stringify(bar));
+await cp.goto(`${CTL}/businesses`); await shot(cp, '44-control-businesses');
+await cp.locator('main table a').first().click(); await shot(cp, '45-control-business');
+// Suspend waits 15 minutes and can be cancelled (the sign-in counts as a fresh passkey tap).
+await cp.fill('#reason', 'CI check: unpaid fee'); await cp.click('button:has-text("Suspend")');
+await cp.waitForSelector('text=Waiting:'); await shot(cp, '46-control-suspend-waiting', false);
+await cp.click('button:has-text("Cancel")'); await cp.waitForSelector('text=Cancelled.');
+await cp.goto(`${CTL}/users`); await shot(cp, '47-control-users');
+await cp.goto(`${CTL}/support`); await shot(cp, '48-control-support', false);
+await cp.goto(`${CTL}/system`); await shot(cp, '49-control-system');
+await cp.goto(`${CTL}/security`); await shot(cp, '50-control-security');
+await cp.click('button:has-text("Check it now")'); await cp.waitForSelector('text=log rows check out');
+await cp.goto(`${CTL}/security/audit`); await shot(cp, '51-control-audit');
+// Sign out, then back in with the same passkey.
+await cp.click('button[aria-label="Sign out of Control"]'); await cp.waitForURL(/\/login$/);
+await cp.click('[data-passkey-start]'); await cp.waitForURL(new RegExp(CTL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?$'));
+// Phone: three sections + More in the bottom bar.
+await cp.setViewportSize({ width: 390, height: 844 });
+await cp.goto(`${CTL}/`); await shot(cp, '52-control-phone-overview', false);
+await cp.click('nav[aria-label="Control"] >> text=More'); await shot(cp, '53-control-phone-more', false);
+await cp.setViewportSize({ width: 768, height: 1024 });
+await cp.goto(`${CTL}/security`); await shot(cp, '54-control-tablet-security', false);
+await cctx.close();
 
 // Tablet (iPad portrait 768 and landscape 1024): customer pages and the dashboard.
 for (const [tag, viewport] of [['portrait', { width: 768, height: 1024 }], ['landscape', { width: 1024, height: 768 }]]) {

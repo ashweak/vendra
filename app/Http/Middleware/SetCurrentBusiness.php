@@ -18,7 +18,7 @@ class SetCurrentBusiness
         $user = $request->user();
         $memberships = Membership::with('business')->where('user_id', $user->id)->where('is_active', true)->get();
         if ($memberships->isEmpty()) {
-            return $user->is_platform_admin ? redirect()->route('admin.index') : redirect()->route('onboarding.business');
+            return redirect()->route('onboarding.business');
         }
 
         $membership = $memberships->firstWhere('business_id', (int) $request->session()->get('active_business_id')) ?? $memberships->first();

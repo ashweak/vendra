@@ -26,8 +26,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::create(['name' => 'Vendra Admin', 'email' => 'admin@vendra.test', 'password' => 'password']);
-        $admin->forceFill(['is_platform_admin' => true])->save();
+        // Vendra Control's read-only viewer for the public demo (real admins are made with `php artisan control:admin`).
+        \App\Models\Control\Admin::create([
+            'name' => 'Demo viewer', 'email' => 'viewer@control.vendra.test', 'role' => 'auditor', 'is_demo' => true,
+            'webauthn_handle' => bin2hex(random_bytes(32)), 'active_at' => now(),
+        ]);
 
         $this->salon();
         $this->retail();

@@ -232,7 +232,7 @@ class SettingsController extends DashboardController
 
         return view('dashboard.settings.data', [
             'grants' => $b->supportGrants()->with('admin')->latest()->get(),
-            'admins' => User::where('is_platform_admin', true)->get(),
+            'admins' => self::supportAdmins(),
             'subscription' => $b->subscription,
         ]);
     }
@@ -241,15 +241,21 @@ class SettingsController extends DashboardController
     public function grantSupport(Request $request)
     {
         $this->authorizeAbility('settings.manage');
-        $data = $request->validate(['admin_user_id' => 'required|integer', 'hours' => 'required|integer|in:1,4,24,72', 'reason' => 'required|string|max:255']);
-        abort_unless(User::where('id', $data['admin_user_id'])->where('is_platform_admin', true)->exists(), 422);
+        $data = $request->validate(['control_admin_id' => 'required|integer', 'hours' => 'required|integer|in:1,4,24,72', 'reason' => 'required|string|max:255']);
+        abort_unless(self::supportAdmins()->contains('id', (int) $data['control_admin_id']), 422);
         $g = SupportGrant::create([
-            'business_id' => $this->business()->id, 'granted_by' => $request->user()->id, 'admin_user_id' => $data['admin_user_id'],
+            'business_id' => $this->business()->id, 'granted_by' => $request->user()->id, 'control_admin_id' => (int) $data['control_admin_id'],
             'reason' => $data['reason'], 'expires_at' => now()->addHours((int) $data['hours']),
         ]);
         AuditLogger::log($g->business_id, 'support.granted', $g, ['hours' => $data['hours']], $data['reason']);
 
         return back()->with('status', 'Support access granted until '.$g->expires_at->timezone($this->business()->timezone)->format('M j, g:i A').'.');
+    }
+
+    /** Vendra Control admins who may view a business under a grant (Super admin or Support). */
+    private static function supportAdmins()
+    {
+        return \App\Models\Control\Admin::usable()->where('is_demo', false)->whereIn('role', ['super', 'support'])->orderBy('name')->get(['id', 'name']);
     }
 
     public function revokeSupport(int $id)

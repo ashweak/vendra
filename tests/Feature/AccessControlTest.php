@@ -108,17 +108,4 @@ class AccessControlTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('Demo accounts')->assertSee('owner@lumina.test');
         $this->get(route('landing'))->assertOk()->assertSee('Public demo with fictional data');
     }
-
-    public function test_platform_admin_has_no_automatic_business_access(): void
-    {
-        $b = $this->makeBusiness();
-        $admin = \App\Models\User::factory()->create();
-        $admin->forceFill(['is_platform_admin' => true])->save();
-        $this->actingAs($admin)->get(route('admin.index'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.show', $b))->assertOk()->assertSee('No active grant');
-        $this->actingAs($admin)->get(route('dashboard.overview'))->assertRedirect(route('admin.index'));
-
-        $nonAdmin = $this->addMember($b, 'owner');
-        $this->actingAs($nonAdmin)->get(route('admin.index'))->assertForbidden();
-    }
 }

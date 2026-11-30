@@ -71,9 +71,6 @@
         </nav>
         <div class="border-t border-line p-4 text-sm">
             <a href="{{ route('public.home', $b) }}" target="_blank" class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-700 hover:bg-tile">View customer page <x-icon name="arrow" class="h-4 w-4 -rotate-45" /></a>
-            @if (auth()->user()->is_platform_admin)
-                <a href="{{ route('admin.index') }}" class="link mt-2 block">Platform admin</a>
-            @endif
         </div>
     </aside>
     <label for="nav-toggle" class="fixed inset-0 z-30 hidden bg-ink-900/40 [#nav-toggle:checked~div_&]:block xl:hidden" aria-hidden="true"></label>
@@ -95,6 +92,14 @@
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-secondary btn-sm">Sign out</button></form>
         </header>
         <main class="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8">
+            @php $supportGrant = $b->supportGrants()->whereNull('revoked_at')->where('expires_at', '>', now())->with('admin')->latest()->first(); @endphp
+            @if ($supportGrant)
+                {{-- Owners always see when Vendra support can look at their business. --}}
+                <div class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="status">
+                    <span class="flex-1">Vendra support ({{ $supportGrant->admin?->name ?? 'support' }}) can view this business until {{ local_time($supportGrant->expires_at, $b->timezone) }}. Every page they open is logged.</span>
+                    @if ($m->can('settings.manage'))<a href="{{ route('dashboard.settings.data') }}#support" class="font-semibold underline underline-offset-2">Review or revoke</a>@endif
+                </div>
+            @endif
             @if ($b->status === 'closing')
                 <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">This business is closing. New customer submissions are stopped. Export your data before {{ $b->closing_requested_at->addDays(30)->toFormattedDateString() }}.</div>
             @elseif (! $b->activated_at)
