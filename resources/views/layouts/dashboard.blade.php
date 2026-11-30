@@ -33,11 +33,11 @@
     ];
 @endphp
 <input type="checkbox" id="nav-toggle" class="peer sr-only" aria-label="Toggle navigation">
-<div class="min-h-full lg:flex">
-    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-line bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 [#nav-toggle:checked~div_&]:translate-x-0">
+<div class="min-h-full xl:flex">
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-line bg-white transition-transform xl:sticky xl:top-0 xl:h-screen xl:translate-x-0 [#nav-toggle:checked~div_&]:translate-x-0">
         <div class="flex h-16 items-center justify-between border-b border-line px-5">
             <a href="{{ route('dashboard.overview') }}"><x-logo /></a>
-            <label for="nav-toggle" class="cursor-pointer rounded p-2 text-ink-500 lg:hidden" aria-label="Close menu">✕</label>
+            <label for="nav-toggle" class="cursor-pointer rounded p-2 text-ink-500 xl:hidden" aria-label="Close menu">✕</label>
         </div>
         <div class="border-b border-line p-4">
             @if ($allMemberships->count() > 1)
@@ -76,11 +76,11 @@
             @endif
         </div>
     </aside>
-    <label for="nav-toggle" class="fixed inset-0 z-30 hidden bg-ink-900/40 [#nav-toggle:checked~div_&]:block lg:hidden" aria-hidden="true"></label>
+    <label for="nav-toggle" class="fixed inset-0 z-30 hidden bg-ink-900/40 [#nav-toggle:checked~div_&]:block xl:hidden" aria-hidden="true"></label>
 
     <div class="flex min-w-0 flex-1 flex-col bg-paper">
         <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-8">
-            <label for="nav-toggle" class="cursor-pointer rounded-md border border-line px-3 py-2 text-sm lg:hidden" aria-label="Open menu">☰ Menu</label>
+            <label for="nav-toggle" class="cursor-pointer rounded-md border border-line px-3 py-2 text-sm xl:hidden" aria-label="Open menu">☰ Menu</label>
             <div class="min-w-0 flex-1 truncate font-display text-base font-bold">@yield('heading')</div>
             <a href="{{ route('dashboard.overview') }}#notifications" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-700 hover:border-ink-300" aria-label="Notifications">
                 <x-icon name="bell" class="h-[18px] w-[18px]" /> @if ($unreadNotifications)<span class="absolute -top-0.5 -right-0.5 rounded-full bg-sun px-1.5 text-[10px] font-bold text-ink-900 ring-2 ring-white">{{ $unreadNotifications }}</span>@endif

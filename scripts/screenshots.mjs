@@ -132,6 +132,21 @@ await page.goto(`${BASE}/app/settings/photos`); await shot(page, '10c-settings-p
 await page.goto(`${BASE}/app/account`); await shot(page, '10d-account-profile-picture', false);
 await page.goto(`${BASE}/app/conversations`);
 await page.locator('main a.card').first().click(); await shot(page, '11-inbox-handoff');
+// The same conversation on a laptop (1080 px, like a browser window that isn't full screen) and on a phone.
+{
+  const convUrl = page.url();
+  for (const [w, h, name] of [[1080, 900, '11b-conversation-1080'], [1280, 900, '11c-conversation-1280'], [390, 844, '11d-conversation-phone']]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(convUrl);
+    await shot(page, name, false);
+    const sidebarVisible = await page.evaluate(() => { const a = document.querySelector('aside.fixed'); return a ? a.getBoundingClientRect().right > 0 : false; });
+    const chatWidth = await page.evaluate(() => Math.round(document.querySelector('main section.card').getBoundingClientRect().width));
+    log('conversation-layout', w, { sidebarVisible, chatWidth });
+    if (w < 1280 && sidebarVisible) throw new Error(`Sidebar should be folded into the menu at ${w}px`);
+    if (chatWidth < Math.min(w - 48, 560)) throw new Error(`Chat column too narrow at ${w}px: ${chatWidth}px`);
+  }
+  await page.setViewportSize({ width: 1366, height: 900 });
+}
 const tmr = new Date(Date.now() + 86400000); if (tmr.getDay() === 0) tmr.setDate(tmr.getDate() + 1);
 await page.goto(`${BASE}/app/appointments?date=${tmr.toISOString().slice(0, 10)}`); await shot(page, '12-appointments');
 if (await page.locator('main a.card').count()) { await page.locator('main a.card').first().click(); await shot(page, '13-appointment-detail'); }

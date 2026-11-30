@@ -3,8 +3,10 @@
 @section('heading', 'Conversation')
 @section('content')
 @php $tz = $currentBusiness->timezone; $c = $conversation; @endphp
-<div class="grid gap-4 lg:grid-cols-[16rem_1fr_16rem]">
-    <aside class="hidden lg:block">
+{{-- Room first for the messages: the conversation list shows only on very wide screens (it's one tap away),
+     and on phones the controls fold into a "Controls & details" panel under the chat. --}}
+<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
+    <aside class="hidden 2xl:block">
         <a href="{{ route('dashboard.conversations.index') }}" class="link text-sm">← All conversations</a>
         <div class="mt-3 space-y-1">
             @foreach ($conversations as $o)
@@ -19,6 +21,7 @@
         <header class="flex flex-wrap items-center gap-2 border-b border-line p-4">
             <h1 class="flex-1 font-semibold">{{ $c->customer?->name ?? ($c->channel === 'messenger' ? 'Messenger visitor #' : 'Website visitor #').$c->id }}@if ($c->channel === 'messenger') <span class="badge badge-indigo ml-1 align-middle">Messenger</span>@endif <x-returning :customer="$c->customer" class="align-middle" /></h1>
             <x-status :value="$c->state" :label="\App\Models\Conversation::STATES[$c->state]" />
+            <a href="{{ route('dashboard.conversations.index') }}" class="link w-full text-xs 2xl:hidden">← All conversations</a>
         </header>
         @if ($c->state === 'ai_active')
             <div class="border-b border-ink-100 bg-ink-50 px-4 py-2 text-xs text-ink-900">The auto-assistant is replying. Take over to pause it, or just send a reply (that also pauses it).</div>
@@ -69,7 +72,9 @@
         </form>
     </section>
 
-    <aside class="space-y-4">
+    <details id="conv-side" class="group min-w-0" open>
+    <summary class="card flex cursor-pointer list-none items-center justify-between p-4 text-sm font-semibold lg:hidden [&::-webkit-details-marker]:hidden">Controls &amp; details <span class="text-ink-500 transition group-open:rotate-180" aria-hidden="true">▾</span></summary>
+    <aside class="mt-4 space-y-4 lg:mt-0">
         <div class="card text-sm">
             <h2 class="font-semibold">Controls</h2>
             <div class="mt-3 flex flex-col gap-2">
@@ -103,9 +108,13 @@
             </div>
         @endif
     </aside>
+    </details>
 </div>
 @push('scripts')
 <script>
+// Phones: start with the controls folded so the chat and reply box come first.
+if (!matchMedia('(min-width: 1024px)').matches) document.getElementById('conv-side').open = false;
+matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) document.getElementById('conv-side').open = true; });
 document.querySelectorAll('[data-suggest]').forEach((b) => b.addEventListener('click', () => {
     const box = document.getElementById('body');
     box.value = b.dataset.suggest;
