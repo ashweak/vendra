@@ -209,8 +209,8 @@ await cp.waitForURL(/\/codes$/, { timeout: 15000 }); await shot(cp, '42-control-
 await cp.click('text=I\'ve saved them');
 await cp.waitForURL(new RegExp(CTL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?$'));
 await shot(cp, '43-control-overview');
-const bar = await cp.evaluate(() => { const r = document.querySelector('nav[aria-label="Control"] > div').getBoundingClientRect(); return { bottom: Math.round(innerHeight - r.bottom), top: Math.round(r.top) }; });
-if (bar.bottom > 24 || bar.top < innerHeight / 2) throw new Error('Control navigation is not at the bottom of the screen: ' + JSON.stringify(bar));
+const bar = await cp.evaluate(() => { const r = document.querySelector('nav[aria-label="Control"] > div').getBoundingClientRect(); return { gap: Math.round(window.innerHeight - r.bottom), top: Math.round(r.top), height: window.innerHeight }; });
+if (bar.gap > 24 || bar.top < bar.height / 2) throw new Error('Control navigation is not at the bottom of the screen: ' + JSON.stringify(bar));
 await cp.goto(`${CTL}/businesses`); await shot(cp, '44-control-businesses');
 await cp.locator('main table a').first().click(); await shot(cp, '45-control-business');
 // Suspend waits 15 minutes and can be cancelled (the sign-in counts as a fresh passkey tap).

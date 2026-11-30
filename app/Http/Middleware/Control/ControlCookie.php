@@ -25,6 +25,8 @@ class ControlCookie
             'session.lifetime' => (int) config('control.absolute_hours') * 60,
             'session.expire_on_close' => true,
         ]);
+        // The store may already exist (built with Vendra's cookie name): rename it for this request too.
+        app('session')->driver()->setName(config('session.cookie'));
 
         return $next($request);
     }

@@ -236,9 +236,13 @@ class ControlTest extends TestCase
         config(['control.lockdown' => true]);
         $this->post(route('control.businesses.note', $b), ['body' => 'x'])->assertStatus(503);
         $this->postJson(route('control.login.options'))->assertStatus(503);
-        $this->get(route('control.login'))->assertSee('locked down');
+        $this->get(route('control.overview'))->assertOk()->assertSee('Lockdown is on');
         config(['control.lockdown' => false]);
         $this->signOut();
+
+        config(['control.lockdown' => true]);
+        $this->get(route('control.login'))->assertOk()->assertSee('locked down');
+        config(['control.lockdown' => false]);
 
         // Demo viewer: only in demo mode, and read-only.
         $this->post(route('control.demo'))->assertNotFound();
@@ -268,7 +272,7 @@ class ControlTest extends TestCase
         $this->assertNotNull($owner->fresh()->locked_at);
 
         // Their existing session ends on the next request, and they can't sign back in.
-        $this->actingAs($owner, 'web')->get(route('dashboard.overview'))->assertRedirect(route('login'));
+        $this->actingAs($owner->fresh(), 'web')->get(route('dashboard.overview'))->assertRedirect(route('login'));
         \Illuminate\Support\Facades\Auth::guard('web')->logout();
         $this->post(route('login'), ['email' => $owner->email, 'password' => 'secret-pass-123'])->assertSessionHasErrors('email');
         $this->assertTrue(AuditEntry::where('action', 'user.locked')->exists());

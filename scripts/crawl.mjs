@@ -229,6 +229,18 @@ const loginAs = email => async page => {
 
 const browser = await chromium.launch();
 const slugs = ['lumina-studio', 'ganda-beauty', 'kislap-cleaning'];
+// Vendra Control first (its one-time enrolment link expires after 30 minutes), as a Super admin, signed in with a virtual passkey (passkeys need a host name, so localhost).
+const CTL = process.env.CONTROL_BASE || 'http://localhost:8000/ctl-ci';
+await crawl(browser, 'control admin', [`${CTL}/`], async page => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    await page.goto(fs.readFileSync(process.env.CONTROL_CRAWL_ENROL_FILE || '/tmp/enrol-crawl.txt', 'utf8').trim());
+    await page.click('[data-passkey-start]');
+    await page.waitForURL(/\/codes$/, { timeout: 15000 });
+    await page.click("text=I've saved them");
+    await page.waitForLoadState('networkidle');
+}, true, new URL(CTL).origin);
 // Visitor: landing, sign-in pages, and every customer page of the demo businesses.
 await crawl(browser, 'visitor', ['/', '/login', '/register', '/forgot-password', ...slugs.flatMap(s => [`/b/${s}`, `/b/${s}/privacy`]),
     // Every layout with real data from each business (framed previews don't stick to the session).
@@ -252,18 +264,7 @@ await crawl(browser, 'manager', ['/app'], loginAs('manager@lumina.test'));
 await crawl(browser, 'staff', ['/app'], loginAs('joy@lumina.test'));
 await crawl(browser, 'retail owner', ['/app'], loginAs('owner@ganda.test'));
 await crawl(browser, 'cleaning owner', ['/app'], loginAs('owner@kislap.test'));
-// Vendra Control as a Super admin, signed in with a virtual passkey (passkeys need a host name, so localhost).
-const CTL = process.env.CONTROL_BASE || 'http://localhost:8000/ctl-ci';
-await crawl(browser, 'control admin', [`${CTL}/`], async page => {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
-    await page.goto(fs.readFileSync(process.env.CONTROL_CRAWL_ENROL_FILE || '/tmp/enrol-crawl.txt', 'utf8').trim());
-    await page.click('[data-passkey-start]');
-    await page.waitForURL(/\/codes$/, { timeout: 15000 });
-    await page.click("text=I've saved them");
-    await page.waitForLoadState('networkidle');
-}, true, new URL(CTL).origin);
+
 await browser.close();
 
 const unique = [...new Set(problems)];
