@@ -28,6 +28,10 @@ $paths = [
     'bell' => 'M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0',
     'log' => 'M12 8v4l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
     'tag' => 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
+    'eye' => 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+    'x' => 'M6 6l12 12M18 6L6 18',
+    'monitor' => 'M3 4h18v12H3zM8 20h8M12 16v4',
+    'mobile' => 'M7 2h10v20H7zM11 18h2',
 ];
 @endphp
 <svg {{ $attributes->merge(['class' => $class]) }} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $paths[$name] ?? $paths['spark'] }}"/></svg>

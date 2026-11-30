@@ -3,8 +3,9 @@
 @section('heading', 'Quotation')
 @section('content')
 @php $tz = $currentBusiness->timezone; $q = $quote; $canDraft = in_array($q->status, ['submitted', 'under_review', 'awaiting_owner_approval'], true); @endphp
-<a href="{{ route('dashboard.quotations.index') }}" class="link text-sm">← Quotations</a>
-<div class="mt-3 grid gap-4 lg:grid-cols-[1fr_20rem]">
+@section('back', route('dashboard.quotations.index'))
+@section('back_label', 'Quotations')
+<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1 font-mono">{{ $q->reference }}</h1><x-status :value="$q->status" :label="$q->statusLabel()" /></div>

@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Unanswered questions')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 <div class="max-w-3xl">
     <p class="text-sm text-ink-600">Questions the auto-assistant couldn’t answer, most asked first. Write an answer once and it becomes a published FAQ that the assistant uses from now on. Emails, phone numbers and references are hidden before anything is saved, and questions not asked again for {{ config('vendra.retention.unanswered_questions_days', 90) }} days are removed.</p>
     <nav class="mt-4 flex gap-1 text-sm" aria-label="Filter">

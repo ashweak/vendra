@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Hours')
 @section('heading', 'Settings')
-@section('content')
-@if ($currentMembership->can('settings.manage')) @include('dashboard.settings.nav') @endif
+@section('settings')
 <form method="POST" action="{{ route('dashboard.settings.hours') }}" class="card max-w-xl">
     @csrf @method('PUT')
     <h1 class="h2">Opening hours</h1>

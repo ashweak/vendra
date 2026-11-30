@@ -128,6 +128,17 @@ page.on('pageerror', e => errors.push(String(e)));
 await login(page, 'owner@lumina.test');
 await page.goto(`${BASE}/app`); await shot(page, '10-dashboard-overview');
 await page.goto(`${BASE}/app/settings/appearance`); await shot(page, '10b-settings-appearance');
+// Eye button → preview window (sandboxed customer page), phone width, then the X closes it.
+await page.click('[data-preview-layout="panel"]');
+await page.waitForSelector('#preview-dialog[open]');
+await page.frameLocator('#preview-frame').locator('[data-layout="panel"]').waitFor({ state: 'attached', timeout: 15000 });
+await page.waitForTimeout(500); await shot(page, '10e-appearance-preview-desktop', false);
+await page.click('#preview-dialog [data-width="phone"]'); await page.waitForTimeout(400); await shot(page, '10f-appearance-preview-phone', false);
+await page.click('#preview-dialog [data-preview-close]');
+if (await page.locator('#preview-dialog[open]').count()) throw new Error('Preview window did not close');
+await page.click('[data-preview-current]'); await page.waitForSelector('#preview-dialog[open]');
+await page.keyboard.press('Escape');
+if (await page.locator('#preview-dialog[open]').count()) throw new Error('Esc did not close the preview');
 await page.goto(`${BASE}/app/settings/photos`); await shot(page, '10c-settings-photos');
 await page.goto(`${BASE}/app/account`); await shot(page, '10d-account-profile-picture', false);
 await page.goto(`${BASE}/app/conversations`);
@@ -157,6 +168,7 @@ await page.fill('#tm', 'Can I get a discount for 3 people?'); await page.click('
 await shot(page, '15-assistant-test');
 await page.goto(`${BASE}/app/reports`); await shot(page, '16-reports');
 await page.goto(`${BASE}/app/catalog`); await shot(page, '17-catalog');
+await page.locator('a[href*="/app/catalog/"][href$="/edit"]').first().click(); await shot(page, '17b-catalog-edit', false);
 await page.goto(`${BASE}/app/team`); await shot(page, '18-team');
 await page.click('button:has-text("Sign out")');
 

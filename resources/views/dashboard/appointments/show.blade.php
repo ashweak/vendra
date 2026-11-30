@@ -3,8 +3,9 @@
 @section('heading', 'Appointment')
 @section('content')
 @php $tz = $currentBusiness->timezone; $a = $appointment; @endphp
-<a href="{{ route('dashboard.appointments.index', ['date' => local_time($a->starts_at, $tz, 'Y-m-d')]) }}" class="link text-sm">← Appointments</a>
-<div class="mt-3 grid gap-4 lg:grid-cols-[1fr_20rem]">
+@section('back', route('dashboard.appointments.index', ['date' => local_time($a->starts_at, $tz, 'Y-m-d')]))
+@section('back_label', 'Appointments')
+<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1">{{ $a->service_name }}</h1><x-status :value="$a->status" :label="$a->statusLabel()" /></div>

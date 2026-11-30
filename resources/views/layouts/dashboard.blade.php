@@ -81,6 +81,12 @@
     <div class="flex min-w-0 flex-1 flex-col bg-paper">
         <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-8">
             <label for="nav-toggle" class="cursor-pointer rounded-md border border-line px-3 py-2 text-sm xl:hidden" aria-label="Open menu">☰ Menu</label>
+            {{-- Detail pages: a back button beside the page title, apart from the page content. --}}
+            @hasSection('back')
+                <a href="@yield('back')" class="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-sm font-medium text-ink-700 hover:border-ink-300" aria-label="Back to @yield('back_label')">
+                    <span aria-hidden="true">←</span><span class="hidden sm:inline">@yield('back_label')</span>
+                </a>
+            @endif
             <div class="min-w-0 flex-1 truncate font-display text-base font-bold">@yield('heading')</div>
             <a href="{{ route('dashboard.overview') }}#notifications" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-700 hover:border-ink-300" aria-label="Notifications">
                 <x-icon name="bell" class="h-[18px] w-[18px]" /> @if ($unreadNotifications)<span class="absolute -top-0.5 -right-0.5 rounded-full bg-sun px-1.5 text-[10px] font-bold text-ink-900 ring-2 ring-white">{{ $unreadNotifications }}</span>@endif

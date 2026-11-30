@@ -2,8 +2,9 @@
 @section('title', 'New booking')
 @section('heading', 'Appointments')
 @section('content')
-<a href="{{ route('dashboard.appointments.index') }}" class="link text-sm">← Appointments</a>
-<h1 class="h1 mt-2">Record a walk-in or phone booking</h1>
+@section('back', route('dashboard.appointments.index'))
+@section('back_label', 'Appointments')
+<h1 class="h1">Record a walk-in or phone booking</h1>
 <p class="text-sm text-ink-600">Goes into the same calendar, so online customers can’t take this time.</p>
 <form method="POST" action="{{ route('dashboard.appointments.store') }}" class="card mt-4 max-w-2xl space-y-4" onsubmit="this.querySelector('button').disabled=true">
     @csrf <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">

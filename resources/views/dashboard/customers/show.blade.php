@@ -3,8 +3,9 @@
 @section('heading', 'Customer')
 @section('content')
 @php $tz = $currentBusiness->timezone; @endphp
-<a href="{{ route('dashboard.customers.index') }}" class="link text-sm">← Customers</a>
-<div class="mt-3 grid gap-4 lg:grid-cols-[1fr_20rem]">
+@section('back', route('dashboard.customers.index'))
+@section('back_label', 'Customers')
+<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
     <div class="space-y-4">
         <div class="card"><h1 class="h1">{{ $customer->name }}</h1><p class="text-sm text-ink-600">{{ $customer->email }} · {{ $customer->phone }}</p><p class="mt-1 text-xs text-ink-500">Customer since {{ local_time($customer->created_at, $tz, 'M j, Y') }}. This record belongs to {{ $currentBusiness->name }} only.</p></div>
         @foreach ([['Appointments', $appointments, 'dashboard.appointments.show'], ['Orders', $orders, 'dashboard.orders.show'], ['Quotations', $quotations, 'dashboard.quotations.show'], ['Service requests', $requests, 'dashboard.service-requests.show']] as [$title, $rows, $route])

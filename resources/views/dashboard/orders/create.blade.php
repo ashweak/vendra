@@ -2,8 +2,9 @@
 @section('title', 'Record order')
 @section('heading', 'Orders')
 @section('content')
-<a href="{{ route('dashboard.orders.index') }}" class="link text-sm">← Orders</a>
-<h1 class="h1 mt-2">Record an order</h1>
+@section('back', route('dashboard.orders.index'))
+@section('back_label', 'Orders')
+<h1 class="h1">Record an order</h1>
 <form method="POST" action="{{ route('dashboard.orders.store') }}" class="mt-4 max-w-2xl space-y-4" onsubmit="this.querySelector('button').disabled=true">
     @csrf <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
     <div class="card divide-y divide-line p-0">

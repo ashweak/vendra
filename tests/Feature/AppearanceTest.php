@@ -83,6 +83,35 @@ class AppearanceTest extends TestCase
         $this->assertSame(['classic', 'berry'], [$b->fresh()->layout, $b->fresh()->palette]);
     }
 
+    public function test_the_preview_window_shows_a_look_without_remembering_it(): void
+    {
+        $b = $this->makeBusiness(['layout' => 'cafe', 'palette' => 'lavender']);
+        $look = fn (string $layout, string $palette) => 'data-layout="'.$layout.'" data-palette="'.$palette.'"';
+
+        // Framed: shows the chosen look, no preview banner, no chat widget, links inert, nothing kept in the session.
+        $this->get(route('public.home', [$b, 'frame' => 1, 'layout' => 'shop', 'palette' => 'berry']))->assertOk()
+            ->assertSee($look('shop', 'berry'), false)->assertDontSee('Exit preview')
+            ->assertSee('a,button,input,select,textarea,label{pointer-events:none}', false)
+            ->assertSessionMissing('appearance_preview.'.$b->id);
+        $this->get(route('public.home', $b))->assertSee($look('cafe', 'lavender'), false)->assertDontSee('Exit preview');
+        // A framed page ignores (and keeps) a normal preview already running.
+        $this->get(route('public.home', [$b, 'layout' => 'panel']))->assertSee($look('panel', 'lavender'), false);
+        $this->get(route('public.home', [$b, 'frame' => 1, 'palette' => 'ocean']))->assertSee($look('cafe', 'ocean'), false)->assertDontSee('Exit preview');
+        $this->get(route('public.home', $b))->assertSee($look('panel', 'lavender'), false);
+
+        // The settings page offers an eye button on every layout and palette, and the preview window with a close button.
+        $owner = $this->addMember($b, 'owner');
+        $page = $this->actingAs($owner)->get(route('dashboard.settings.appearance'))->assertOk()
+            ->assertSee('id="preview-dialog"', false)->assertSee('aria-label="Close preview"', false)
+            ->assertSee('sandbox="allow-same-origin"', false)->assertSee('data-preview-current', false);
+        foreach (array_keys(Appearance::LAYOUTS) as $key) {
+            $page->assertSee('data-preview-layout="'.$key.'"', false);
+        }
+        foreach (array_keys(Appearance::PALETTES) as $key) {
+            $page->assertSee('data-preview-palette="'.$key.'"', false);
+        }
+    }
+
     public function test_staff_cannot_change_the_appearance(): void
     {
         $b = $this->makeBusiness();

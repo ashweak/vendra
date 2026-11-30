@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Workflow')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 @php $b = $currentBusiness; $s = fn ($k) => old($k, $b->setting($k)); @endphp
 <form method="POST" action="{{ route('dashboard.settings.workflow') }}" class="max-w-3xl space-y-4">
     @csrf @method('PUT')

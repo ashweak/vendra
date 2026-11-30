@@ -2,8 +2,9 @@
 @section('title', $item->exists ? 'Edit item' : 'Add item')
 @section('heading', 'Catalog')
 @section('content')
-<a href="{{ route('dashboard.catalog.index') }}" class="link text-sm">← Catalog</a>
-<h1 class="h1 mt-2">{{ $item->exists ? 'Edit '.$item->name : 'Add a service or product' }}</h1>
+@section('back', route('dashboard.catalog.index'))
+@section('back_label', 'Catalog')
+<h1 class="h1">{{ $item->exists ? 'Edit '.$item->name : 'Add a service or product' }}</h1>
 <form method="POST" action="{{ $item->exists ? route('dashboard.catalog.update', $item->id) : route('dashboard.catalog.store') }}" enctype="multipart/form-data" class="card mt-4 max-w-2xl space-y-4">
     @csrf @if($item->exists) @method('PUT') @endif
     @unless ($item->exists)

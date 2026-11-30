@@ -3,8 +3,9 @@
 @section('heading', 'Catalog')
 @section('content')
 <div class="max-w-2xl">
-    <a href="{{ route('dashboard.catalog.index') }}" class="link text-sm">← Back to catalog</a>
-    <h2 class="h2 mt-3">Import from a spreadsheet</h2>
+@section('back', route('dashboard.catalog.index'))
+@section('back_label', 'Catalog')
+    <h2 class="h2">Import from a spreadsheet</h2>
     <p class="mt-1 text-sm text-ink-600">Add many services and products at once. In Excel or Google Sheets, use <strong>File → Save as / Download → CSV</strong>. Every row is checked first: if any row has a problem, nothing is imported and you’ll see which rows to fix. Items already in your catalog (same name) are skipped, never changed.</p>
 
     <div class="card mt-5">

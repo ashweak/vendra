@@ -3,8 +3,9 @@
 @section('heading', 'Order')
 @section('content')
 @php $tz = $currentBusiness->timezone; $o = $order; $next = \App\Services\OrderService::TRANSITIONS[$o->status] ?? []; @endphp
-<a href="{{ route('dashboard.orders.index') }}" class="link text-sm">← Orders</a>
-<div class="mt-3 grid gap-4 lg:grid-cols-[1fr_20rem]">
+@section('back', route('dashboard.orders.index'))
+@section('back_label', 'Orders')
+<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
     <div class="space-y-4">
         <div class="card">
             <div class="flex flex-wrap items-center gap-3"><h1 class="h1 flex-1 font-mono">{{ $o->reference }}</h1><x-status :value="$o->status" :label="$o->statusLabel()" /></div>

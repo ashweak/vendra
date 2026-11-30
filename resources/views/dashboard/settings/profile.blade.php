@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Settings')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 @php $b = $currentBusiness; @endphp
 <form method="POST" action="{{ route('dashboard.settings.profile') }}" class="card max-w-2xl space-y-4">
     @csrf @method('PUT')

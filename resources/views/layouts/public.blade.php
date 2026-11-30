@@ -34,7 +34,7 @@
 @endphp
 <div class="flex min-h-dvh flex-col bg-paper">
     @include('public.partials.header-'.$chrome[0])
-    @php $previewing = \App\Support\Appearance::preview($business); @endphp
+    @php $previewing = \App\Support\Appearance::framed() ? [] : \App\Support\Appearance::preview($business); @endphp
     @if ($previewing)
         <div class="border-b border-ink-900 bg-ink-900 px-4 py-2 text-center text-xs text-white sm:text-sm" role="status">
             {{-- Owner-only banner: kept in English like the dashboard. --}}
@@ -57,5 +57,10 @@
     @endif
     @include('public.partials.footer-'.$chrome[1])
 </div>
+@if (\App\Support\Appearance::framed())
+    {{-- Preview window: look only. Links and buttons are inert so the preview stays on this page. --}}
+    @push('head')<style>a,button,input,select,textarea,label{pointer-events:none}</style>@endpush
+@else
 @include('public.partials.chat')
+@endif
 @endsection

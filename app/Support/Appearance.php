@@ -62,6 +62,18 @@ class Appearance
         if (! $request->hasSession()) {
             return [];
         }
+        // Framed preview (the dashboard's preview window): use only this URL's choices and leave the session alone.
+        if (self::framed()) {
+            $only = [];
+            foreach (['layout' => self::LAYOUTS, 'palette' => self::PALETTES] as $part => $options) {
+                $value = $request->query($part);
+                if (is_string($value) && isset($options[$value])) {
+                    $only[$part] = $value;
+                }
+            }
+
+            return $only;
+        }
         $key = 'appearance_preview.'.$business->id;
         if ($request->query('preview') === 'off') {
             $request->session()->forget($key);
@@ -81,6 +93,12 @@ class Appearance
         }
 
         return $next;
+    }
+
+    /** True when the page is drawn inside the dashboard's preview window (?frame=1). */
+    public static function framed(): bool
+    {
+        return request()->query('frame') === '1';
     }
 
     /** Layout to render: the visitor's preview if any, else the saved one. */

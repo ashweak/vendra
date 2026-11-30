@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Auto-assistant')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 @php $b = $currentBusiness; @endphp
 <div class="grid gap-4 lg:grid-cols-2">
     <form method="POST" action="{{ route('dashboard.settings.assistant') }}" class="card space-y-4">

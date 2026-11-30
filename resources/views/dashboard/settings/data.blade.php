@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Data & support')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 @php $b = $currentBusiness; $tz = $b->timezone; @endphp
 <div class="grid gap-4 lg:grid-cols-2">
     <section class="card">

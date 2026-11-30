@@ -1,8 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.settings')
 @section('title', 'Photos')
 @section('heading', 'Settings')
-@section('content')
-@include('dashboard.settings.nav')
+@section('settings')
 @php $b = $currentBusiness; @endphp
 <div class="max-w-5xl space-y-6">
     <p class="text-sm text-ink-600">Pictures appear on your customer page in every layout. Use JPG, PNG or WebP up to 5 MB. We resize them and remove hidden details such as location and camera info before saving. Only upload pictures you own or have permission to use, and ask people before posting photos of them.</p>
