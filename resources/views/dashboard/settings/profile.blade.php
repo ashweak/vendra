@@ -7,7 +7,7 @@
     @csrf @method('PUT')
     <div><label class="label" for="name">Business name</label><input id="name" name="name" class="input" required value="{{ old('name', $b->name) }}"></div>
     <div><label class="label" for="desc">Short description</label><textarea id="desc" name="description" rows="3" class="input">{{ old('description', $b->description) }}</textarea></div>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div><label class="label" for="phone">Phone</label><input id="phone" name="phone" class="input" value="{{ old('phone', $b->phone) }}" autocomplete="tel"><x-field-error name="phone" /></div>
         <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" class="input" value="{{ old('email', $b->email) }}"><x-field-error name="email" /></div>
         <div class="sm:col-span-2"><label class="label" for="address">Physical address</label><input id="address" name="address" class="input" maxlength="255" value="{{ old('address', $b->address) }}" placeholder="Street, barangay, city"><x-field-error name="address" /></div>

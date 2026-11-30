@@ -18,7 +18,7 @@
     @if ($cover)
         <div class="mx-auto max-w-6xl px-5 pb-6 sm:px-8"><img src="{{ $cover }}" @srcset($business->cover_path, '(min-width: 1152px) 1152px, 100vw') alt="{{ $business->name }}" class="aspect-[16/9] w-full rounded-[28px] object-cover sm:aspect-[16/6]"></div>
     @endif
-    <section class="mx-auto grid max-w-6xl gap-4 px-5 pb-16 sm:grid-cols-3 sm:px-8" aria-label="{{ __('Quick actions') }}">
+    <section class="mx-auto grid grid-cols-1 max-w-6xl gap-4 px-5 pb-16 sm:grid-cols-3 sm:px-8" aria-label="{{ __('Quick actions') }}">
         <a href="{{ $primary[1] }}" class="card group flex flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,.35)]">
             <span class="icon-chip bg-sun text-ink-900"><x-icon :name="$business->moduleEnabled('appointments') ? 'calendar' : 'bag'" class="h-5 w-5" /></span>
             <span class="mt-5 font-display text-xl font-semibold">{{ $primary[0] }}</span>
@@ -49,7 +49,7 @@
     @if ($items->isEmpty())
         <div class="mt-10"><x-empty title="{{ __('Nothing found') }}">{{ __('Try another search, or ask us in the chat.') }}</x-empty></div>
     @else
-        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($items as $item)
                 <article class="card flex flex-col p-6">
                     @if ($item->image_path)<img src="{{ $item->imageUrl() }}" @srcset($item->image_path, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw') alt="{{ $item->name }}" loading="lazy" decoding="async" class="-mx-2 -mt-2 mb-5 aspect-[4/3] w-[calc(100%+1rem)] rounded-2xl object-cover">@endif
@@ -72,7 +72,7 @@
 @include('public.home.parts.gallery', ['title' => __('A look inside'), 'sectionClass' => 'mx-auto max-w-6xl px-5 pb-16 sm:px-8'])
 
 <section class="bg-tile">
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2">
+    <div class="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2">
         <div class="dots order-2 rounded-[28px] bg-paper px-6 py-10 lg:order-1">@include('public.home.parts.phone')</div>
         <div class="order-1 lg:order-2">
             <span class="eyebrow">{{ __('Ask anything') }}</span>
@@ -87,7 +87,7 @@
     </div>
 </section>
 
-<section class="mx-auto grid max-w-6xl gap-6 px-5 py-16 sm:px-8 lg:grid-cols-2">
+<section class="mx-auto grid grid-cols-1 max-w-6xl gap-6 px-5 py-16 sm:px-8 lg:grid-cols-2">
     <div class="card p-6 sm:p-8">
         <h2 class="font-display text-2xl font-semibold">{{ __('Opening hours') }}</h2>
         @include('public.home.parts.hours', ['class' => 'mt-5'])

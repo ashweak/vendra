@@ -3,7 +3,7 @@
 @php $slug = fn ($g, $i) => 'grp-'.(\Illuminate\Support\Str::slug($g) ?: $i); @endphp
 <section class="mx-auto max-w-6xl px-5 pt-6 pb-12 sm:px-8">
     <x-flash />
-    <div class="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div class="relative overflow-hidden rounded-[28px] bg-sun-soft p-7 sm:p-12 lg:row-span-2">
             <span class="eyebrow">{{ $categoryLabel }}</span>
             <h1 class="display mt-6">{{ $business->name }}</h1>
@@ -97,7 +97,7 @@
 @include('public.home.parts.gallery', ['title' => __('From our place'), 'sectionClass' => 'mx-auto max-w-6xl px-5 pb-16 sm:px-8'])
 
 <section class="bg-ink-900 text-white">
-    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+    <div class="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
         <div>
             <h2 class="font-display text-4xl font-semibold sm:text-5xl">{{ __('How it') }} <span class="text-sun italic">{{ __('works') }}</span></h2>
             <p class="mt-4 max-w-sm text-white/70">{{ __('No account needed. You see every detail before anything is sent.') }}</p>
@@ -110,13 +110,13 @@
     </div>
 </section>
 
-<section class="mx-auto grid max-w-6xl gap-5 px-5 py-16 sm:px-8 lg:grid-cols-2">
+<section class="mx-auto grid grid-cols-1 max-w-6xl gap-5 px-5 py-16 sm:px-8 lg:grid-cols-2">
     <div class="card p-6 sm:p-8"><h2 class="font-display text-2xl font-semibold">{{ __('Opening hours') }}</h2>@include('public.home.parts.hours', ['class' => 'mt-5'])</div>
     <div class="card p-6 sm:p-8"><h2 class="font-display text-2xl font-semibold">{{ __('Find us') }}</h2>@include('public.home.parts.contact', ['class' => 'mt-5', 'iconClass' => 'text-sun-ink'])</div>
 </section>
 
 @if ($knowledge->isNotEmpty())
-    <section class="mx-auto grid max-w-6xl gap-10 px-5 pb-8 sm:px-8 lg:grid-cols-[1fr_1.4fr]">
+    <section class="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-5 pb-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <h2 class="section-title">{{ __('Good to') }} <span class="mark">{{ __('know') }}</span></h2>
         @include('public.home.parts.faq')
     </section>

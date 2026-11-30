@@ -105,7 +105,7 @@
     <div class="mt-4 flex flex-wrap gap-3">
         <a href="{{ route('public.my.data', $business) }}" class="btn btn-secondary btn-sm">{{ __('Download my data (JSON)') }}</a>
     </div>
-    <form method="POST" action="{{ route('public.my.privacy', $business) }}" class="mt-5 grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+    <form method="POST" action="{{ route('public.my.privacy', $business) }}" class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
         @csrf
         <div><label class="label" for="pr-type">{{ __('Request') }}</label>
             <select id="pr-type" name="type" class="input">@foreach (\App\Models\PrivacyRequest::TYPES as $k => $label)<option value="{{ $k }}">{{ __($label) }}</option>@endforeach</select></div>

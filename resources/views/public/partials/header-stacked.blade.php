@@ -12,11 +12,11 @@
                 <x-biz-mark :business="$business" outline class="h-9 w-9 rounded-full text-sm" />
                 <span class="sr-only max-w-[13rem] truncate font-display text-lg font-bold sm:not-sr-only">{{ $business->name }}</span>
             </a>
-            <div class="flex flex-1 items-center justify-center gap-1 lg:gap-0">
+            <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [justify-content:safe_center] lg:gap-0">
                 @include('public.partials.nav-links', ['variant' => 'stacked'])
             </div>
             @if ($activeLayout === 'shop')
-                <form method="GET" action="{{ route('public.home', $business) }}#catalog" class="hidden items-center xl:flex" role="search">
+                <form method="GET" action="{{ route('public.home', $business) }}#catalog" class="hidden items-center 2xl:flex" role="search">
                     <label for="q-header" class="sr-only">{{ __('Search products') }}</label>
                     <input id="q-header" name="q" value="{{ request()->query('q') }}" class="input h-10 w-48 rounded-full py-1.5" placeholder="{{ __('Search products…') }}">
                 </form>

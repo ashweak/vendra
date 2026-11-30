@@ -8,7 +8,7 @@
 <p class="text-sm text-ink-600">Goes into the same calendar, so online customers can’t take this time.</p>
 <form method="POST" action="{{ route('dashboard.appointments.store') }}" class="card mt-4 max-w-2xl space-y-4" onsubmit="this.querySelector('button').disabled=true">
     @csrf <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="sm:col-span-2"><label class="label" for="svc">Service</label><select id="svc" name="catalog_item_id" class="input" required>@foreach ($services as $s)<option value="{{ $s->id }}" @selected(old('catalog_item_id') == $s->id)>{{ $s->name }} · {{ $s->duration_minutes }} min · {{ peso($s->price_cents) }}</option>@endforeach</select></div>
         <div><label class="label" for="date">Date</label><input id="date" type="date" name="date" class="input" required value="{{ old('date', $today) }}"></div>
         <div><label class="label" for="time">Time</label><input id="time" type="time" name="time" step="900" class="input" required value="{{ old('time') }}"></div>

@@ -13,7 +13,7 @@
             <label class="text-sm"><input type="radio" name="type" value="product" @checked(old('type', $item->type) === 'product')> Product (orderable)</label>
         </fieldset>
     @endunless
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div><label class="label" for="name">Name</label><input id="name" name="name" class="input" required value="{{ old('name', $item->name) }}"><x-field-error name="name" /></div>
         <div><label class="label" for="category">Category</label><input id="category" name="category" class="input" value="{{ old('category', $item->category) }}"></div>
         <div><label class="label" for="price">Price (₱)</label><input id="price" name="price" type="number" step="0.01" min="0" class="input" required value="{{ old('price', $item->price_cents !== null ? $item->price_cents / 100 : '') }}"><x-field-error name="price" /></div>

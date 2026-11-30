@@ -1,6 +1,6 @@
 {{-- Footer: dark, with columns (Brochure, Spotlight, Café, Shop). --}}
 <footer class="bg-ink-900 text-white">
-    <div class="mx-auto grid max-w-6xl gap-8 px-5 pt-12 pb-8 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
+    <div class="mx-auto grid grid-cols-1 max-w-6xl gap-8 px-5 pt-12 pb-8 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         <div class="lg:col-span-2">
             <p class="font-display text-xl font-bold">{{ $business->name }}</p>
             @if ($business->description)<p class="mt-2 max-w-sm text-sm text-white/70">{{ \Illuminate\Support\Str::limit($business->description, 160) }}</p>@endif

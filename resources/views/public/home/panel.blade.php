@@ -1,6 +1,6 @@
 {{-- Panel: app-like panel. Sticky business card on the left; stats, catalog table, steps and FAQ on the right. --}}
 @php $slug = fn ($g, $i) => 'grp-'.(\Illuminate\Support\Str::slug($g) ?: $i); @endphp
-<div class="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[300px_minmax(0,1fr)]">
+<div class="mx-auto grid grid-cols-1 max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[300px_minmax(0,1fr)]">
     <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <div class="card overflow-hidden p-5">
             @if ($cover)<img src="{{ $cover }}" @srcset($business->cover_path, '(min-width: 1024px) 400px, 100vw') alt="{{ $business->name }}" class="-mx-5 -mt-5 mb-4 aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none object-cover">@endif
@@ -29,7 +29,7 @@
             <p class="mt-2 max-w-2xl text-ink-600">{{ $intro }}</p>
         </header>
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="card p-5"><p class="text-sm text-ink-500">{{ $business->moduleEnabled('appointments') ? __('Services available') : __('Items available') }}</p><p class="mt-2 font-display text-3xl font-bold">{{ $items->count() }}</p></div>
             <div class="card p-5"><p class="text-sm text-ink-500">{{ __('Starting price') }}</p><p class="mt-2 font-display text-3xl font-bold">{{ $minPrice !== null ? peso($minPrice) : '—' }}</p></div>
             <div class="card p-5"><p class="text-sm text-ink-500">{{ __('Staff reply hours') }}</p><p class="mt-2 text-sm font-semibold">{{ $business->setting('response_hours') }}</p></div>
@@ -76,7 +76,7 @@
 
         <section class="card p-5">
             <h2 class="text-lg font-semibold">{{ __('How requests work') }}</h2>
-            <ol class="mt-4 grid gap-3 sm:grid-cols-3">
+            <ol class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 @foreach ($steps as $i => $step)
                     <li class="rounded-xl border border-line p-4 text-sm"><span class="text-xs font-semibold text-sun-ink">{{ __('Step :n', ['n' => $i + 1]) }}</span><p class="mt-1">{{ $step }}</p></li>
                 @endforeach

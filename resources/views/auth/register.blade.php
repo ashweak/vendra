@@ -7,7 +7,7 @@
     @csrf
     <div><label class="label" for="name">Your name</label><input id="name" name="name" class="input" value="{{ old('name') }}" required autocomplete="name"></div>
     <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" class="input" value="{{ old('email') }}" required autocomplete="email"></div>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div><label class="label" for="password">Password</label><input id="password" type="password" name="password" class="input" required minlength="10" autocomplete="new-password"><p class="hint">At least 10 characters.</p></div>
         <div><label class="label" for="password_confirmation">Confirm password</label><input id="password_confirmation" type="password" name="password_confirmation" class="input" required autocomplete="new-password"></div>
     </div>

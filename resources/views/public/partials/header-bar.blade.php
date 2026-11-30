@@ -5,7 +5,7 @@
             <x-biz-mark :business="$business" class="h-9 w-9 rounded-lg text-sm" />
             <span class="sr-only max-w-[14rem] truncate font-display text-base font-bold sm:not-sr-only">{{ $business->name }}</span>
         </a>
-        <div class="flex flex-1 items-center justify-center gap-1 lg:ml-6 lg:justify-start lg:gap-2">
+        <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [justify-content:safe_center] lg:ml-6 lg:justify-start lg:gap-2">
             @include('public.partials.nav-links', ['variant' => 'bar'])
         </div>
         @include('public.partials.lang-switch', ['class' => 'hidden sm:flex'])

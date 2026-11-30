@@ -21,7 +21,7 @@
         <x-field-error name="avatar" />
     </div>
 </div>
-<div class="grid max-w-4xl gap-6 lg:grid-cols-2">
+<div class="grid grid-cols-1 max-w-4xl gap-6 lg:grid-cols-2">
     <form method="POST" action="{{ route('dashboard.account.update') }}" class="card space-y-4">
         @csrf @method('PUT')
         <h2 class="h2">Profile</h2>

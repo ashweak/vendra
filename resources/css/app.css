@@ -81,6 +81,10 @@
 }
 
 @layer components {
+    /* Scrollable rows (header links) without a visible scrollbar. */
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
     /* Buttons: pill shaped */
     .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
     .btn-primary { @apply bg-ink-900 text-white hover:bg-ink-700; }

@@ -46,7 +46,7 @@
                     <input name="lines[{{ $i }}][unit_price]" type="number" step="0.01" min="0" class="input" placeholder="₱ each" aria-label="Line {{ $i + 1 }} unit price">
                 </div>
             @endfor
-            <div class="grid gap-2 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div><label class="label" for="vu">Valid until</label><input id="vu" type="date" name="valid_until" class="input" value="{{ $defaultValid }}" required></div>
                 <div><label class="label" for="nt">Notes to customer</label><input id="nt" name="notes" class="input" placeholder="E.g. date is not reserved until confirmed"></div>
             </div>

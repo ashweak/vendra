@@ -1,7 +1,7 @@
 {{-- Spotlight: headline with stats and a layered visual, swipeable "popular" row, ring diagram for steps, info cards, FAQ grid. --}}
 <section class="mx-auto max-w-6xl px-5 pt-6 pb-16 sm:px-8 lg:pt-12">
     <x-flash />
-    <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div>
             <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink-700 shadow-sm ring-1 ring-line"><span class="h-2 w-2 rounded-full {{ $openToday ? 'bg-leaf' : 'bg-ink-300' }}"></span>{{ $todayLabel }}</span>
             <h1 class="mt-6 font-display text-[2.5rem] leading-[1.05] font-extrabold text-ink-900 sm:text-6xl">{{ $business->name }}</h1>
@@ -65,7 +65,7 @@
 
 @include('public.home.parts.gallery', ['variant' => 'row', 'title' => __('Gallery')])
 
-<section class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2">
+<section class="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2">
     <div class="relative mx-auto flex h-72 w-72 items-center justify-center sm:h-80 sm:w-80" aria-hidden="true">
         <div class="absolute inset-0 rounded-full border-[22px] border-sun-soft"></div>
         <div class="absolute inset-10 rounded-full border-[18px] border-sun"></div>
@@ -82,7 +82,7 @@
 </section>
 
 <section class="bg-tile">
-    <div class="mx-auto grid max-w-6xl gap-5 px-5 py-16 sm:px-8 lg:grid-cols-3">
+    <div class="mx-auto grid grid-cols-1 max-w-6xl gap-5 px-5 py-16 sm:px-8 lg:grid-cols-3">
         <div class="card p-6"><h2 class="font-display text-xl font-extrabold">{{ __('Opening hours') }}</h2>@include('public.home.parts.hours', ['class' => 'mt-4'])</div>
         <div class="card p-6"><h2 class="font-display text-xl font-extrabold">{{ __('Contact') }}</h2>@include('public.home.parts.contact', ['class' => 'mt-5', 'iconClass' => 'text-sun-ink'])</div>
         <div class="flex flex-col rounded-[26px] bg-ink-900 p-6 text-white">
@@ -96,7 +96,7 @@
 @if ($knowledge->isNotEmpty())
     <section class="mx-auto max-w-6xl px-5 pt-16 pb-8 sm:px-8">
         <h2 class="section-title">{{ __('Good to know') }}</h2>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             @foreach ($knowledge as $k)
                 <article class="card p-6">
                     <h3 class="font-display text-lg font-extrabold">{{ $k->title }}</h3>

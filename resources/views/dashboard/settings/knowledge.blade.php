@@ -5,7 +5,7 @@
 <p class="max-w-2xl text-sm text-ink-600">The auto-assistant only uses <strong>published</strong> entries. Drafts are never shown to customers. Live prices and schedules always override what is written here.</p>
 <form method="POST" action="{{ route('dashboard.settings.knowledge') }}" class="card mt-4 max-w-2xl space-y-3">
     @csrf
-    <div class="grid gap-3 sm:grid-cols-[8rem_1fr]">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[8rem_1fr]">
         <select name="kind" class="input" aria-label="Type"><option value="faq">FAQ</option><option value="policy">Policy</option></select>
         <input name="title" class="input" placeholder="Title, e.g. Payment methods" required>
     </div>

@@ -17,7 +17,7 @@
     <fieldset class="mt-6">
         <legend class="h2">1. Layout</legend>
         <p class="mt-1 text-sm text-ink-600">The structure of your page, its header and footer, and its headline font. Shown here in your selected colors.</p>
-        <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($layouts as $key => $l)
                 <div class="relative">
                 <button type="button" data-preview-layout="{{ $key }}" class="absolute top-3.5 left-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-ink-800 shadow-sm ring-1 ring-line hover:bg-white hover:text-ink-900" aria-label="Preview {{ $l['name'].' layout' }}" title="Preview"><x-icon name="eye" class="h-[18px] w-[18px]" /></button>

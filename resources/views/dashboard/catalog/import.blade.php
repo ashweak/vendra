@@ -10,7 +10,7 @@
 
     <div class="card mt-5">
         <h3 class="font-semibold">Columns</h3>
-        <dl class="mt-3 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
+        <dl class="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
             <dt class="font-mono text-xs font-semibold">type</dt><dd class="text-ink-600"><code>service</code> or <code>product</code> (required)</dd>
             <dt class="font-mono text-xs font-semibold">name</dt><dd class="text-ink-600">Required, up to 120 characters</dd>
             <dt class="font-mono text-xs font-semibold">price</dt><dd class="text-ink-600">Required, in pesos, e.g. <code>250</code> or <code>₱1,250.50</code></dd>

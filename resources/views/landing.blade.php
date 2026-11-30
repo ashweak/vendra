@@ -28,7 +28,7 @@
 
 <main>
     {{-- Hero --}}
-    <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
+    <section class="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pt-20">
         <div>
             <span class="eyebrow">{{ __('For small businesses in the Philippines') }}</span>
             <h1 class="display mt-6">{{ __('From inquiry to') }} <span class="mark">{{ __('opportunity') }}</span>.</h1>
@@ -75,12 +75,12 @@
             <span class="eyebrow">{{ __('Why Vendra') }}</span>
             <h2 class="section-title mt-4">{{ __('Quick for customers. Clean for your team.') }}</h2>
         </div>
-        <div class="mt-10 grid gap-4 md:grid-cols-6">
+        <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6">
             <div class="rounded-[28px] bg-ink-900 p-7 text-white md:col-span-4">
                 <span class="eyebrow text-white/70">{{ __('Grounded answers') }}</span>
                 <h3 class="mt-4 max-w-md text-3xl font-bold">{{ __('It only answers from your real catalog.') }}</h3>
                 <p class="mt-3 max-w-md text-sm text-white/60">{{ __('Prices, hours and open times come straight from your dashboard. No guessing, no made-up promos.') }}</p>
-                <div class="mt-7 grid gap-2 sm:grid-cols-3">
+                <div class="mt-7 grid grid-cols-1 gap-2 sm:grid-cols-3">
                     @foreach ([['Haircut', '₱250', '45 min'], ['Hair Spa', '₱600', '60 min'], ['Manicure', '₱150', '30 min']] as [$n, $p, $d])
                         <div class="rounded-2xl bg-white/[.07] p-4"><p class="text-sm text-white/60">{{ __($n) }}</p><p class="mt-1 font-display text-2xl font-bold">{{ $p }}</p><p class="text-xs text-white/70">{{ $d }}</p></div>
                     @endforeach
@@ -107,7 +107,7 @@
         </div>
 
         {{-- Stats band --}}
-        <dl class="mt-4 grid divide-y divide-line rounded-[28px] border border-line bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <dl class="mt-4 grid grid-cols-1 divide-y divide-line rounded-[28px] border border-line bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             @foreach ([['24/7', 'answers about prices, hours and open times'], ['4', 'workflows: bookings, orders, quotes, requests'], ['100%', 'of submissions confirmed by the customer'], ['0', 'customer chats sent to outside AI services']] as [$v, $l])
                 <div class="flex flex-col-reverse p-7"><dt class="mt-1 text-sm text-ink-500">{{ __($l) }}</dt><dd class="font-display text-4xl font-bold">{{ $v }}</dd></div>
             @endforeach
@@ -123,7 +123,7 @@
             </div>
             <a href="{{ route('register') }}" class="btn btn-primary">{{ __('Set up your shop') }}</a>
         </div>
-        <ol class="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ol class="relative mt-14 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
             <span class="absolute top-6 right-[16%] left-[16%] hidden border-t-2 border-dashed border-ink-200 md:block" aria-hidden="true"></span>
             @foreach ([
                 ['chat', 'Customer asks', 'In Taglish, any time — through chat or a simple form. No account needed.'],
@@ -146,7 +146,7 @@
         <span class="eyebrow">{{ __('Live demos') }}</span>
         <h2 class="section-title mt-4">{{ __('Walk into a demo shop') }}</h2>
         <p class="lead mt-3 max-w-lg">{{ __('Fictional shops with fictional data. Open the chat and ask anything.') }}</p>
-        <div class="mt-10 grid gap-4 sm:grid-cols-3">
+        <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
             @foreach ($demos as $d)
                 <a href="{{ route('public.home', $d) }}" class="group card flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-25px_rgba(23,22,18,.4)]">
                     <div class="dots relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-2xl bg-tile">

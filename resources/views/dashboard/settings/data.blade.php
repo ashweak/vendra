@@ -3,7 +3,7 @@
 @section('heading', 'Settings')
 @section('settings')
 @php $b = $currentBusiness; $tz = $b->timezone; @endphp
-<div class="grid gap-4 lg:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <section class="card">
         <h2 class="h2">Plan</h2>
         @if ($subscription)

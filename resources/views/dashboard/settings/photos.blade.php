@@ -6,7 +6,7 @@
 <div class="max-w-5xl space-y-6">
     <p class="text-sm text-ink-600">Pictures appear on your customer page in every layout. Use JPG, PNG or WebP up to 5 MB. We resize them and remove hidden details such as location and camera info before saving. Only upload pictures you own or have permission to use, and ask people before posting photos of them.</p>
 
-    <div class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <section class="card space-y-4">
             <h2 class="h2">Logo</h2>
             <div class="flex items-center gap-4">
@@ -61,7 +61,7 @@
         @if ($photos->isEmpty())
             <div class="mt-5"><x-empty title="No photos yet">Add a few pictures so customers can see your work.</x-empty></div>
         @else
-            <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($photos as $photo)
                     <li class="rounded-2xl border border-line p-2">
                         <img src="{{ $photo->url() }}" @srcset($photo->path, '(min-width: 1024px) 220px, 50vw') loading="lazy" alt="{{ $photo->caption ?: 'Gallery photo '.$loop->iteration }}" class="aspect-[4/3] w-full rounded-xl object-cover">

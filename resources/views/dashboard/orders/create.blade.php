@@ -13,7 +13,7 @@
                 <input type="number" name="items[{{ $p->id }}]" min="0" value="0" class="input w-24" aria-label="Quantity of {{ $p->name }}"></div>
         @endforeach
     </div>
-    <div class="card grid gap-4 sm:grid-cols-2">
+    <div class="card grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div><label class="label" for="m">Fulfillment</label><select id="m" name="fulfillment_method" class="input">@foreach ((array) $currentBusiness->setting('fulfillment_methods') as $m)<option value="{{ $m }}">{{ ucfirst($m) }}</option>@endforeach</select></div>
         <div><label class="label" for="addr">Delivery address</label><input id="addr" name="delivery_address" class="input"></div>
         <div><label class="label" for="name">Customer name</label><input id="name" name="name" class="input" required></div>

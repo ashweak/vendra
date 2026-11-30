@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Platform admin')
 @section('content')
-<div class="grid gap-3 sm:grid-cols-3">
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
     <div class="card"><p class="text-xs text-ink-500">Businesses</p><p class="text-2xl font-bold">{{ $businesses->count() }}</p></div>
     <div class="card"><p class="text-xs text-ink-500">Queued jobs</p><p class="text-2xl font-bold">{{ $pendingJobs }}</p></div>
     <div class="card"><p class="text-xs text-ink-500">Failed jobs</p><p class="text-2xl font-bold {{ $failedJobs ? 'text-red-700' : '' }}">{{ $failedJobs }}</p></div>

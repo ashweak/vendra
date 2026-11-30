@@ -5,7 +5,7 @@
 @php $tz = $currentBusiness->timezone; $c = $conversation; @endphp
 {{-- Room first for the messages: the conversation list shows only on very wide screens (it's one tap away),
      and on phones the controls fold into a "Controls & details" panel under the chat. --}}
-<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
     <aside class="hidden 2xl:block">
         <a href="{{ route('dashboard.conversations.index') }}" class="link text-sm">← All conversations</a>
         <div class="mt-3 space-y-1">

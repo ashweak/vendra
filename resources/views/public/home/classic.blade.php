@@ -2,7 +2,7 @@
 <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
 <x-flash />
 {{-- Hero --}}
-<section class="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+<section class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
     <div>
         <span class="eyebrow">{{ $categoryLabel }}</span>
         <h1 class="display mt-6">{{ $business->name }}</h1>
@@ -13,7 +13,7 @@
         </div>
         <div class="mt-8 flex flex-wrap gap-2">
             <span class="chip"><span class="h-2 w-2 rounded-full {{ $openToday ? 'bg-leaf' : 'bg-ink-300' }}"></span>{{ $todayLabel }}</span>
-            @if ($business->address)<span class="chip max-w-full"><x-icon name="pin" class="h-4 w-4 shrink-0 text-ink-500" /><span class="truncate">{{ $business->address }}</span></span>@endif
+            @if ($business->address)<span class="chip max-w-full min-w-0"><x-icon name="pin" class="h-4 w-4 shrink-0 text-ink-500" /><span class="truncate">{{ $business->address }}</span></span>@endif
         </div>
     </div>
     <div class="dots relative rounded-[32px] bg-tile px-6 pt-12 pb-10 sm:px-10">
@@ -35,7 +35,7 @@
     @if ($items->isEmpty())
         <div class="mt-8"><x-empty title="{{ __('Nothing found') }}">{{ __('Try another search, or ask us in the chat.') }}</x-empty></div>
     @else
-        <div class="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+        <div class="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
             @foreach ($groups as $group => $rows)
                 <div>
                     <h3 class="flex items-center gap-3 text-sm font-semibold tracking-widest text-ink-500 uppercase">{{ $group }} <span class="h-px flex-1 bg-line"></span></h3>
@@ -69,7 +69,7 @@
 <section class="pt-24">
     <span class="eyebrow">{{ __('Visit us') }}</span>
     <h2 class="section-title mt-4">{{ __('Hours & contact') }}</h2>
-    <div class="mt-10 grid gap-4 lg:grid-cols-3">
+    <div class="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="card p-6">
             <p class="text-sm font-semibold">{{ __('Opening hours') }}</p>
             @include('public.home.parts.hours', ['class' => 'mt-4'])
@@ -87,7 +87,7 @@
 </section>
 
 @if ($knowledge->isNotEmpty())
-<section class="grid gap-10 pt-24 lg:grid-cols-[1fr_1.4fr]">
+<section class="grid grid-cols-1 gap-10 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
     <div>
         <span class="eyebrow">{{ __('Good to know') }}</span>
         <h2 class="section-title mt-4">{{ __('Policies & FAQ') }}</h2>

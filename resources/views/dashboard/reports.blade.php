@@ -9,7 +9,7 @@
 </form>
 <p class="mt-3 max-w-3xl text-xs text-ink-500">Submitted, confirmed and completed figures are shown separately. Pending requests are not sales, and recorded sales are not proof of extra income caused by Vendra.</p>
 
-<div class="mt-4 grid gap-4 lg:grid-cols-2">
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
     @if ($currentBusiness->moduleEnabled('appointments'))
     <section class="card"><h2 class="h2">Appointments</h2>
         <div class="mt-2 overflow-x-auto"><table class="table"><thead><tr><th>Status</th><th class="text-right">Count</th><th class="text-right">Value</th></tr></thead><tbody>

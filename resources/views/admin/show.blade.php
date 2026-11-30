@@ -5,10 +5,10 @@
 <a href="{{ route('admin.index') }}" class="link text-sm">← Accounts</a>
 <h1 class="h1 mt-2">{{ $business->name }}</h1>
 <p class="text-sm text-ink-600">Owner: {{ $owner?->name }} ({{ $owner?->email }}) · {{ $counts['appointments'] }} bookings · {{ $counts['orders'] }} orders · {{ $counts['quotations'] }} quotes · {{ $counts['requests'] }} requests</p>
-<div class="mt-4 grid gap-4 lg:grid-cols-2">
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
     <form method="POST" action="{{ route('admin.subscription', $business) }}" class="card space-y-3">@csrf @method('PUT')
         <h2 class="h2">Subscription record</h2>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label class="label">Plan name</label><input name="plan_name" class="input" value="{{ $sub?->plan_name ?? 'Pilot' }}" required></div>
             <div><label class="label">Status</label><select name="status" class="input">@foreach (['trial', 'active', 'past_due', 'cancelled'] as $s)<option value="{{ $s }}" @selected($sub?->status === $s)>{{ $s }}</option>@endforeach</select></div>
             <div><label class="label">Monthly fee (₱)</label><input name="monthly_fee" type="number" step="0.01" min="0" class="input" value="{{ ($sub?->monthly_fee_cents ?? 0) / 100 }}"></div>
@@ -23,7 +23,7 @@
     <div class="space-y-4">
         <form method="POST" action="{{ route('admin.payment', $business) }}" class="card space-y-2">@csrf
             <h2 class="h2">Record a verified Vendra fee payment</h2>
-            <div class="grid gap-2 sm:grid-cols-2"><input name="amount" type="number" step="0.01" class="input" placeholder="Amount ₱" required><input name="reference" class="input" placeholder="Bank/GCash reference" required></div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2"><input name="amount" type="number" step="0.01" class="input" placeholder="Amount ₱" required><input name="reference" class="input" placeholder="Bank/GCash reference" required></div>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="verified" value="1" required> I verified this payment was received</label>
             <button class="btn btn-secondary btn-sm">Record</button>
             @if ($sub && $sub->payments->isNotEmpty())<ul class="mt-2 text-xs text-ink-600">@foreach ($sub->payments as $p)<li>{{ $p->verified_at?->toDateString() }} · {{ peso($p->amount_cents) }} · {{ $p->reference }}</li>@endforeach</ul>@endif

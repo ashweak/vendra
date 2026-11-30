@@ -3,7 +3,7 @@
 @section('heading', 'Settings')
 @section('settings')
 @php $b = $currentBusiness; @endphp
-<div class="grid gap-4 lg:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <form method="POST" action="{{ route('dashboard.settings.assistant') }}" class="card space-y-4">
         @csrf @method('PUT')
         <h1 class="h2">Assistant settings</h1>

@@ -5,7 +5,7 @@
     <x-flash />
     <div class="relative overflow-hidden rounded-[28px] bg-ink-900 p-7 text-white sm:p-12">
         <div class="pointer-events-none absolute -right-16 -bottom-24 h-80 w-80 rounded-full bg-sun/20" aria-hidden="true"></div>
-        <div class="relative grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div>
                 <span class="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{{ $categoryLabel }}</span>
                 <h1 class="mt-5 font-display text-[2.5rem] leading-[1.04] font-bold sm:text-6xl">{{ $business->name }}</h1>
@@ -31,7 +31,7 @@
             @endif
         </div>
     </div>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <a href="{{ $primary[1] }}" class="flex items-center justify-between gap-4 rounded-[22px] bg-sun p-6 text-ink-900">
             <span><span class="block font-display text-xl font-bold">{{ $business->moduleEnabled('orders') ? __('Order ahead, pick up fast') : __('Reserve your slot') }}</span><span class="text-sm">{{ __('Review everything before you confirm.') }}</span></span>
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><x-icon name="arrow" class="h-4 w-4" /></span>
@@ -104,7 +104,7 @@
     </div>
 </section>
 
-<section class="mx-auto grid max-w-6xl gap-5 px-5 pt-14 sm:px-8 lg:grid-cols-2">
+<section class="mx-auto grid grid-cols-1 max-w-6xl gap-5 px-5 pt-14 sm:px-8 lg:grid-cols-2">
     <div class="card p-6"><h2 class="font-display text-xl font-bold">{{ __('Store hours') }}</h2>@include('public.home.parts.hours', ['class' => 'mt-4'])</div>
     <div class="card p-6"><h2 class="font-display text-xl font-bold">{{ __('Contact') }}</h2>@include('public.home.parts.contact', ['class' => 'mt-5', 'iconClass' => 'text-ink-700'])</div>
 </section>
