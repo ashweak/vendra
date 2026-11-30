@@ -191,7 +191,8 @@ class ControlTest extends TestCase
     {
         [$admin] = $this->enrol();
         $b = $this->makeBusiness();
-        $this->post(route('control.businesses.note', $b), ['body' => 'Called the owner.'])->assertSessionHasNoErrors();
+        $this->post(route('control.businesses.note', $b), ['body' => 'Called the owner.'])->assertRedirect();
+        $this->assertDatabaseHas('control_notes', ['body' => 'Called the owner.']);
         $this->assertTrue(Audit::verify()['ok']);
 
         // Model-level edits are refused outright.
@@ -208,7 +209,8 @@ class ControlTest extends TestCase
         $this->get(route('control.overview'))->assertOk()->assertSee('The audit log check failed');
         DB::table('control_audit_logs')->where('action', 'business.note_added')->update(['admin_name' => $admin->name]);
         $this->assertTrue(Audit::verify()['ok']);
-        $this->post(route('control.businesses.note', $b), ['body' => 'Back to normal'])->assertSessionHasNoErrors();
+        $this->post(route('control.businesses.note', $b), ['body' => 'Back to normal'])->assertRedirect();
+        $this->assertDatabaseHas('control_notes', ['body' => 'Back to normal']);
     }
 
     public function test_scanners_hitting_decoys_are_logged_and_blocked(): void
@@ -230,8 +232,13 @@ class ControlTest extends TestCase
         $b = $this->makeBusiness();
         // Another site can't post into Control, even with the cookie.
         $this->withHeaders(['Origin' => 'https://evil.example'])->post(route('control.businesses.note', $b), ['body' => 'x'])->assertForbidden();
-        $this->withHeaders(['Origin' => 'http://localhost', 'Sec-Fetch-Site' => 'cross-site'])->post(route('control.businesses.note', $b), ['body' => 'x'])->assertForbidden();
-        $this->withHeaders(['Origin' => 'http://localhost', 'Sec-Fetch-Site' => 'same-origin'])->post(route('control.businesses.note', $b), ['body' => 'ok'])->assertSessionHasNoErrors();
+        $u = parse_url(route('control.login'));
+        $origin = $u['scheme'].'://'.$u['host'].(isset($u['port']) ? ':'.$u['port'] : '');
+        $this->withHeaders(['Origin' => $origin, 'Sec-Fetch-Site' => 'cross-site'])->post(route('control.businesses.note', $b), ['body' => 'x'])->assertForbidden();
+        $this->withHeaders(['Origin' => $origin, 'Sec-Fetch-Site' => 'same-origin'])->from(route('control.businesses.show', $b))
+            ->post(route('control.businesses.note', $b), ['body' => 'ok'])->assertRedirect(route('control.businesses.show', $b));
+        $this->assertDatabaseHas('control_notes', ['body' => 'ok']);
+        $this->assertDatabaseMissing('control_notes', ['body' => 'x']);
 
         config(['control.lockdown' => true]);
         $this->post(route('control.businesses.note', $b), ['body' => 'x'])->assertStatus(503);
