@@ -22,6 +22,9 @@ class Audit
     {
         $admin ??= ControlContext::admin();
         $details = self::scrub($details);
+        if ($subject && ! is_int($subject->getKey()) && ! ctype_digit((string) $subject->getKey())) {
+            $details['subject_key'] = mb_substr((string) $subject->getKey(), 0, 8).'…'; // enough to tell sessions apart, not to reuse one
+        }
         $request = request();
 
         return DB::transaction(function () use ($action, $subject, $details, $admin, $request) {
@@ -31,7 +34,8 @@ class Audit
                 'admin_name' => $admin?->name,
                 'action' => $action,
                 'subject_type' => $subject ? class_basename($subject) : null,
-                'subject_id' => $subject?->getKey(),
+                // Numeric keys only (sessions have random text IDs: those go in the details instead).
+                'subject_id' => is_int($subject?->getKey()) || ctype_digit((string) $subject?->getKey()) ? (int) $subject->getKey() : null,
                 'details' => $details ?: null,
                 'ip' => $request?->ip(),
                 'user_agent' => $request ? mb_substr((string) $request->userAgent(), 0, 255) : null,
