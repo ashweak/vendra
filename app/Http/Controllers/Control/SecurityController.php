@@ -49,7 +49,7 @@ class SecurityController extends Controller
         $q = trim((string) ($request->validate(['q' => 'nullable|string|max:60'])['q'] ?? ''));
         $entries = AuditEntry::query()
             ->when(! $admin->can('audit.all'), fn ($w) => $w->where('control_admin_id', $admin->id))
-            ->when($q !== '', fn ($w) => $w->where('action', 'like', '%'.addcslashes($q, '%_\\').'%'))
+            ->when($q !== '', fn ($w) => $w->whereLike('action', '%'.addcslashes($q, '%_\\').'%'))
             ->orderByDesc('id')->paginate(40)->withQueryString();
 
         return view('control.security.audit', ['entries' => $entries, 'q' => $q, 'chainBroken' => Audit::chainBroken()]);

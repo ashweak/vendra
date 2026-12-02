@@ -18,7 +18,7 @@ class UserController extends Controller
         $q = trim((string) ($f['q'] ?? ''));
         $like = '%'.addcslashes($q, '%_\\').'%';
         $users = User::with(['memberships' => fn ($m) => $m->where('is_active', true)->with('business:id,name,slug')])
-            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', $like)->orWhere('email', 'like', $like)))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereLike('name', $like)->orWhereLike('email', $like)))
             ->when(($f['state'] ?? null) === 'locked', fn ($w) => $w->whereNotNull('locked_at'))
             ->when(($f['state'] ?? null) === 'no-mfa', fn ($w) => $w->whereNull('mfa_enabled_at'))
             ->orderBy('name')->paginate(25)->withQueryString();

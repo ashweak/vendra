@@ -44,7 +44,7 @@ class PublicController extends Controller
         abort_if($business->status === 'suspended', 404);
         $q = trim((string) $request->query('q'));
         $items = $business->catalogItems()->active()
-            ->when($q, fn ($query) => $query->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('description', 'like', "%$q%")->orWhere('category', 'like', "%$q%")))
+            ->when($q, fn ($query) => $query->where(fn ($w) => $w->whereLike('name', "%$q%")->orWhereLike('description', "%$q%")->orWhereLike('category', "%$q%")))
             ->orderBy('type')->orderBy('category')->orderBy('name')->get()
             ->filter(fn ($i) => $i->type === 'product' ? $business->moduleEnabled('orders') : true);
 

@@ -43,7 +43,7 @@ class ReportController extends DashboardController
     {
         $this->authorizeAbility('logs.view');
         $logs = $this->business()->auditLogs()->with('actor')
-            ->when($request->query('action'), fn ($q, $a) => $q->where('action', 'like', $a.'%'))
+            ->when($request->query('action'), fn ($q, $a) => $q->whereLike('action', $a.'%'))
             ->latest()->paginate(50)->withQueryString();
 
         return view('dashboard.logs', compact('logs'));

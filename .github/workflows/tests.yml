@@ -39,6 +39,47 @@ jobs:
       - name: AI evaluation (offline rules engine, 60 fictional cases)
         run: php artisan vendra:ai-eval
 
+  postgres:
+    runs-on: ubuntu-latest
+    name: PostgreSQL 17 (like Neon)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vendra
+          POSTGRES_PASSWORD: vendra
+          POSTGRES_DB: vendra_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U vendra" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Real environment variables win over phpunit.xml's SQLite defaults.
+      DB_CONNECTION: pgsql
+      DB_URL: postgresql://vendra:vendra@127.0.0.1:5432/vendra_test
+      DB_DATABASE: vendra_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, pdo, pdo_pgsql, pgsql, sqlite, pdo_sqlite, intl, gd, exif
+          coverage: none
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Confirm the tests really use PostgreSQL
+        run: php artisan tinker --execute="echo DB::connection()->getDriverName(), ' ', DB::scalar('select version()'), PHP_EOL;" | tee /tmp/db; grep -q '^pgsql PostgreSQL 17' /tmp/db
+      - name: Feature and unit tests on PostgreSQL
+        run: php artisan test
+      - name: Migrate and seed on PostgreSQL, then roll everything back
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan vendra:ai-eval
+          php artisan migrate:rollback --force
+
   docker:
     runs-on: ubuntu-latest
     name: Docker image (public demo)
@@ -93,5 +134,46 @@ jobs:
                --data-urlencode "password=password" "$B/login" -o /tmp/app
           grep -q "Magandang araw" /tmp/app
           echo "All smoke tests passed"
+      - if: always()
+        run: docker logs vendra 2>&1 | tail -60
+
+  docker-postgres:
+    runs-on: ubuntu-latest
+    name: Docker image with PostgreSQL (lasting data)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vendra
+          POSTGRES_PASSWORD: vendra
+          POSTGRES_DB: vendra
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U vendra" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t vendra .
+      - name: Start like a real (non-demo) Render service pointed at Postgres
+        run: |
+          docker run -d --name vendra --network host -e PORT=10000 -e VENDRA_PUBLIC_DEMO=false -e VENDRA_ENFORCE_MFA=false \
+            -e APP_KEY=base64:$(head -c 32 /dev/urandom | base64) \
+            -e DB_CONNECTION=pgsql -e DB_URL=postgresql://vendra:vendra@127.0.0.1:5432/vendra vendra
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:10000/up >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:10000/up >/dev/null || { docker logs vendra; exit 1; }
+      - name: Data lasts across restarts
+        run: |
+          set -e
+          docker exec vendra php -m | grep -q pdo_pgsql
+          # Non-demo start only migrates: the database begins empty.
+          test "$(docker exec vendra php artisan tinker --execute='echo App\Models\Business::count();')" = "0"
+          docker exec -u www-data vendra php artisan db:seed --force
+          curl -fsS http://127.0.0.1:10000/b/lumina-studio | grep -q "Lumina Hair"
+          docker restart vendra
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:10000/up >/dev/null && break; sleep 2; done
+          # Still there after a restart (a SQLite demo would have been wiped).
+          curl -fsS http://127.0.0.1:10000/b/lumina-studio | grep -q "Lumina Hair"
+          test "$(docker exec vendra php artisan tinker --execute='echo App\Models\Business::count();')" = "3"
+          echo "Postgres image checks passed"
       - if: always()
         run: docker logs vendra 2>&1 | tail -60

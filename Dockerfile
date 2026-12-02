@@ -1,6 +1,6 @@
-# Vendra — production image (Apache + PHP 8.4, SQLite).
-# Built for free hosting of the public demo; data lives in the container and is reseeded on start
-# only when VENDRA_PUBLIC_DEMO=true. Tailwind CSS and fonts are prebuilt in public/, so no Node step.
+# Vendra — production image (Apache + PHP 8.4, SQLite or PostgreSQL).
+# With no DB_* settings, data lives in the container (SQLite) and is reseeded on start only when
+# VENDRA_PUBLIC_DEMO=true. Set DB_CONNECTION=pgsql + DB_URL (e.g. Neon) for data that lasts. Tailwind CSS and fonts are prebuilt in public/, so no Node step.
 
 FROM composer:2 AS vendor
 WORKDIR /app
@@ -15,12 +15,13 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts \
 FROM php:8.4-apache
 
 # gd (JPEG/PNG/WebP) and exif: uploaded pictures are re-encoded and stripped of metadata.
+# pdo_pgsql: PostgreSQL (e.g. Neon) for a database that lasts; SQLite stays built in.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev \
+    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev libpq-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
-    && docker-php-ext-install -j"$(nproc)" gd exif opcache \
-    && apt-get purge -y --auto-remove libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev \
-    && apt-get install -y --no-install-recommends libpng16-16 libjpeg62-turbo libwebp7 libfreetype6 \
+    && docker-php-ext-install -j"$(nproc)" gd exif opcache pdo_pgsql \
+    && apt-get purge -y --auto-remove libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev libpq-dev \
+    && apt-get install -y --no-install-recommends libpng16-16 libjpeg62-turbo libwebp7 libfreetype6 libpq5 \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod headers deflate \
     && sed -ri 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf

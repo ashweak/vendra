@@ -12,7 +12,7 @@ class CustomerController extends DashboardController
         $this->authorizeAbility('customers.all');
         $q = trim((string) $request->query('q'));
         $customers = $this->business()->customers()
-            ->when($q, fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%$q%")->orWhere('email', 'like', "%$q%")->orWhere('phone', 'like', "%$q%")))
+            ->when($q, fn ($w) => $w->where(fn ($x) => $x->whereLike('name', "%$q%")->orWhereLike('email', "%$q%")->orWhereLike('phone', "%$q%")))
             ->when($request->boolean('returning'), fn ($w) => $w->where(fn ($x) => $x
                 ->whereHas('appointments', fn ($a) => $a->where('status', 'completed'))
                 ->orWhereHas('orders', fn ($o) => $o->where('status', 'completed'))))

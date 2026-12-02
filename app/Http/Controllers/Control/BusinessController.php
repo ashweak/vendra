@@ -19,7 +19,7 @@ class BusinessController extends Controller
         $f = $request->validate(['q' => 'nullable|string|max:80', 'status' => 'nullable|in:active,suspended,closing', 'plan' => 'nullable|in:trial,active,past_due,cancelled']);
         $q = trim((string) ($f['q'] ?? ''));
         $businesses = Business::with('subscription')->withCount(['memberships', 'customers'])
-            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('slug', 'like', '%'.addcslashes($q, '%_\\').'%')))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereLike('name', '%'.addcslashes($q, '%_\\').'%')->orWhereLike('slug', '%'.addcslashes($q, '%_\\').'%')))
             ->when($f['status'] ?? null, fn ($w, $s) => $w->where('status', $s))
             ->when($f['plan'] ?? null, fn ($w, $p) => $w->whereHas('subscription', fn ($s) => $s->where('status', $p)))
             ->orderBy('name')->paginate(25)->withQueryString();
