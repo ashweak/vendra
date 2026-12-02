@@ -131,7 +131,13 @@ php artisan control:admin you@example.com "Your Name"
 #    Then add a second passkey (laptop or security key) under Security.
 ```
 
+No shell on your host (Render free)? Set `CONTROL_BOOTSTRAP_EMAIL=you@example.com` instead of step 2:
+on start-up the one-time link appears in the service's logs, only until an admin has a passkey.
+
 The public demo resets its database, so there Control shows a read-only demo viewer with fictional data.
+
+**Database:** SQLite by default (the demo). For data that lasts, use PostgreSQL, e.g. Neon's free plan:
+set `DB_CONNECTION=pgsql` and `DB_URL=<connection string>`. CI runs the whole suite on PostgreSQL 17.
 
 ## Tech
 

@@ -419,4 +419,23 @@ class ControlTest extends TestCase
         $this->get(route('control.businesses', ['q' => '%', 'status' => 'active']))->assertOk();
         $this->get(route('control.businesses', ['status' => 'bogus']))->assertSessionHasErrors('status');
     }
+
+    public function test_bootstrap_prints_a_link_only_until_an_admin_has_a_passkey(): void
+    {
+        $this->artisan('control:bootstrap', ['email' => 'Lance@Example.test'])->assertSuccessful()->expectsOutputToContain('/ctl-test/enrol/');
+        $admin = Admin::where('email', 'lance@example.test')->firstOrFail();
+        $this->assertSame('super', $admin->role);
+
+        // Restarting before the passkey is registered gives a fresh link for the same admin only.
+        $this->artisan('control:bootstrap', ['email' => 'lance@example.test'])->assertSuccessful()->expectsOutputToContain('/ctl-test/enrol/');
+        $this->artisan('control:bootstrap', ['email' => 'someone.else@example.test'])->assertFailed();
+        $this->assertSame(1, Admin::count());
+
+        // Once a passkey exists, bootstrap does nothing.
+        $admin->passkeys()->create(['name' => 'Phone', 'credential_id' => 'abc', 'public_key' => 'pem', 'sign_count' => 0]);
+        $before = \App\Models\Control\Enrolment::count();
+        $this->artisan('control:bootstrap', ['email' => 'attacker@example.test'])->assertSuccessful()->expectsOutputToContain('bootstrap is off');
+        $this->assertSame($before, \App\Models\Control\Enrolment::count());
+        $this->assertSame(1, Admin::count());
+    }
 }

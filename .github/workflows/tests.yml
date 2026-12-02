@@ -157,7 +157,8 @@ jobs:
       - name: Start like a real (non-demo) Render service pointed at Postgres
         run: |
           docker run -d --name vendra --network host -e PORT=10000 -e VENDRA_PUBLIC_DEMO=false -e VENDRA_ENFORCE_MFA=false \
-            -e APP_KEY=base64:$(head -c 32 /dev/urandom | base64) \
+            -e APP_KEY=any-long-random-string-like-renders-generate-button-gives \
+            -e CONTROL_PATH=ctl-docker -e CONTROL_BOOTSTRAP_EMAIL=owner@example.test \
             -e DB_CONNECTION=pgsql -e DB_URL=postgresql://vendra:vendra@127.0.0.1:5432/vendra vendra
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:10000/up >/dev/null && break; sleep 2; done
           curl -fsS http://127.0.0.1:10000/up >/dev/null || { docker logs vendra; exit 1; }
@@ -174,6 +175,10 @@ jobs:
           # Still there after a restart (a SQLite demo would have been wiped).
           curl -fsS http://127.0.0.1:10000/b/lumina-studio | grep -q "Lumina Hair"
           test "$(docker exec vendra php artisan tinker --execute='echo App\Models\Business::count();')" = "3"
+          # A plain APP_KEY string works, and the first Control admin's link is in the log.
+          docker exec vendra php artisan tinker --execute='echo strlen(base64_decode(substr(config("app.key"), 7)));' | grep -qx 32
+          docker logs vendra 2>&1 | grep -q 'http.*/ctl-docker/enrol/'
+          curl -fsS http://127.0.0.1:10000/ctl-docker/login | grep -q 'Sign in with a passkey'
           echo "Postgres image checks passed"
       - if: always()
         run: docker logs vendra 2>&1 | tail -60
