@@ -13,7 +13,7 @@ use RuntimeException;
  *
  * Format: gzip-compressed JSON lines (a manifest, then table rows and files), encrypted in chunks with
  * libsodium secretstream (XChaCha20-Poly1305), so large backups never sit in memory and any tampering
- * is detected on restore. Works the same for SQLite and MySQL. The key is VENDRA_BACKUP_KEY, or derived
+ * is detected on restore. Works the same for SQLite, MySQL and PostgreSQL. The key is VENDRA_BACKUP_KEY, or derived
  * from APP_KEY when that isn't set (keep APP_KEY safe: without it the backup can't be opened).
  */
 class Backup
@@ -141,35 +141,45 @@ class Backup
 
         $rows = 0;
         $files = 0;
+        // Parents before children, so foreign keys hold even where they can't be switched off
+        // (PostgreSQL, e.g. Neon, where only a superuser could disable them).
+        $order = $this->dependencyOrder(array_values(array_filter($manifest['tables'], fn ($t) => Schema::hasTable($t))));
+        $pgsql = DB::getDriverName() === 'pgsql';
         Schema::disableForeignKeyConstraints();
         try {
-            DB::transaction(function () use ($name, $manifest, &$rows) {
-                foreach ($manifest['tables'] as $table) {
-                    if (Schema::hasTable($table)) {
-                        DB::table($table)->delete();
-                    }
+            DB::transaction(function () use ($name, $order, $pgsql, &$rows) {
+                foreach (array_reverse($order) as $table) {
+                    DB::table($table)->delete();
                 }
-                $table = null;
-                $batch = [];
-                $flush = function () use (&$batch, &$table) {
-                    if ($batch && $table && Schema::hasTable($table)) {
-                        DB::table($table)->insert($batch);
-                    }
+                foreach ($order as $table) {
+                    $bools = $pgsql ? $this->booleanColumns($table) : [];
+                    $current = null;
                     $batch = [];
-                };
-                foreach ($this->lines($name) as $line) {
-                    if (isset($line['table'])) {
-                        $flush();
-                        $table = $line['table'];
-                    } elseif (isset($line['row'])) {
-                        $batch[] = $this->decodeRow($line['row']);
-                        $rows++;
-                        if (count($batch) >= 200) {
-                            $flush();
+                    foreach ($this->lines($name) as $line) {
+                        if (isset($line['table'])) {
+                            $current = $line['table'];
+                        } elseif (isset($line['row']) && $current === $table) {
+                            $row = $this->decodeRow($line['row']);
+                            foreach ($bools as $col) {
+                                if (isset($row[$col])) {
+                                    $row[$col] = (bool) $row[$col]; // SQLite backups store 0/1
+                                }
+                            }
+                            $batch[] = $row;
+                            $rows++;
+                            if (count($batch) >= 200) {
+                                DB::table($table)->insert($batch);
+                                $batch = [];
+                            }
                         }
                     }
+                    if ($batch) {
+                        DB::table($table)->insert($batch);
+                    }
+                    if ($pgsql) {
+                        $this->resetSequence($table);
+                    }
                 }
-                $flush();
             });
         } finally {
             Schema::enableForeignKeyConstraints();
@@ -284,6 +294,52 @@ class Backup
         }
 
         return $row;
+    }
+
+    /** Tables ordered so every table comes after the tables its foreign keys point to. */
+    private function dependencyOrder(array $tables): array
+    {
+        $deps = [];
+        foreach ($tables as $t) {
+            $deps[$t] = array_values(array_intersect(
+                array_unique(array_map(fn ($fk) => $fk['foreign_table'], Schema::getForeignKeys($t))), $tables,
+            ));
+        }
+        $done = [];
+        $visit = function (string $t, array $path) use (&$visit, &$done, $deps) {
+            if (isset($done[$t]) || in_array($t, $path, true)) {
+                return; // already placed, or a self/loop reference (rows keep their saved order)
+            }
+            foreach ($deps[$t] as $d) {
+                if ($d !== $t) {
+                    $visit($d, [...$path, $t]);
+                }
+            }
+            $done[$t] = true;
+        };
+        foreach ($tables as $t) {
+            $visit($t, []);
+        }
+
+        return array_keys($done);
+    }
+
+    /** @return string[] PostgreSQL boolean columns of a table. */
+    private function booleanColumns(string $table): array
+    {
+        return array_values(array_map(fn ($c) => $c['name'], array_filter(Schema::getColumns($table), fn ($c) => in_array(strtolower((string) $c['type_name']), ['bool', 'boolean'], true))));
+    }
+
+    /** PostgreSQL: move an id counter past the restored rows, so new rows don't collide. */
+    private function resetSequence(string $table): void
+    {
+        if (! Schema::hasColumn($table, 'id')) {
+            return;
+        }
+        $seq = DB::scalar('select pg_get_serial_sequence(?, ?)', [$table, 'id']);
+        if ($seq) {
+            DB::select('select setval(?::regclass, coalesce((select max(id) from '.DB::getQueryGrammar()->wrapTable($table).'), 1), (select count(*) > 0 from '.DB::getQueryGrammar()->wrapTable($table).'))', [$seq]);
+        }
     }
 
     private function decodeRow(array $row): array
