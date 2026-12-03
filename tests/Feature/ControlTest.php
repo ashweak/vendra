@@ -497,4 +497,25 @@ class ControlTest extends TestCase
             ->assertSessionHasErrors('price_monthly');
         $this->assertTrue(AuditEntry::where('action', 'billing.plan_changed')->exists());
     }
+
+    public function test_system_page_sends_a_test_email(): void
+    {
+        $this->enrol();
+        config(['mail.default' => 'log']);
+        $this->get(route('control.system'))->assertOk()->assertSee('Send a test email');
+        $this->post(route('control.system.test-email'))->assertSessionHasErrors('mail');
+
+        config(['mail.default' => 'brevo', 'mail.mailers.brevo.key' => 'k', 'mail.from.address' => 'hello@example.test']);
+        \Illuminate\Support\Facades\Mail::purge('brevo');
+        $ok = true;
+        \Illuminate\Support\Facades\Http::fake([\App\Mail\BrevoTransport::ENDPOINT => function () use (&$ok) { return $ok
+            ? \Illuminate\Support\Facades\Http::response(['messageId' => 'x'], 201)
+            : \Illuminate\Support\Facades\Http::response(['message' => 'Key not found'], 401); }]);
+        $this->post(route('control.system.test-email'))->assertSessionHasNoErrors()->assertSessionHas('status');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['to'][0]['email'] === 'alerts@example.test' && $r['subject'] === 'Vendra test email');
+        $this->assertTrue(AuditEntry::where('action', 'system.test_email_sent')->exists());
+
+        $ok = false;
+        $this->post(route('control.system.test-email'))->assertSessionHasErrors('mail');
+    }
 }

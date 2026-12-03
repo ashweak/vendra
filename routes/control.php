@@ -62,6 +62,7 @@ Route::middleware('control.auth')->group(function () {
         Route::get('support/{grant}', [Control\SupportController::class, 'show'])->name('support.show')->middleware('control.can:support.view');
 
         Route::get('system', [Control\SystemController::class, 'index'])->name('system');
+        Route::post('system/test-email', [Control\SystemController::class, 'testEmail'])->name('system.test-email')->middleware(['control.can:system.manage', 'throttle:5,1']);
         Route::post('system/failed/{id}/retry', [Control\SystemController::class, 'retry'])->name('system.retry')->middleware('control.can:system.manage')->whereNumber('id');
         Route::post('system/failed/{id}/forget', [Control\SystemController::class, 'forget'])->name('system.forget')->middleware('control.can:system.manage')->whereNumber('id');
 

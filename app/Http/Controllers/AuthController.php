@@ -58,7 +58,11 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(10)],
         ]);
         $user = User::create($data);
-        $user->sendEmailVerificationNotification();
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e); // the account still works; "Send the link again" retries
+        }
         Auth::login($user);
         $request->session()->regenerate();
 

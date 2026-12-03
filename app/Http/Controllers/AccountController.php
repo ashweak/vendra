@@ -41,7 +41,11 @@ class AccountController extends Controller
         }
         $user->save();
         if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                report($e); // saved anyway; they can resend the link from the verify page
+            }
         }
         AuditLogger::log(null, $emailChanged ? 'account.email_changed' : 'account.updated', $user);
 
@@ -106,7 +110,13 @@ class AccountController extends Controller
     public function resendVerification(Request $request)
     {
         if (! $request->user()->hasVerifiedEmail()) {
-            $request->user()->sendEmailVerificationNotification();
+            try {
+                $request->user()->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()->withErrors(['email' => 'We couldn\'t send the email just now. Please try again in a few minutes.']);
+            }
         }
 
         return back()->with('status', 'We sent a new verification link. It expires in 60 minutes.');

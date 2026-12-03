@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Cache\RateLimiting\Limit::perHour((int) config('control.login_per_hour'))->by('control-h:'.$r->ip()),
         ]);
 
+        \Illuminate\Support\Facades\Mail::extend('brevo', fn (array $config) => new \App\Mail\BrevoTransport((string) ($config['key'] ?? '')));
+
         Paginator::defaultView('pagination.vendra');
         Paginator::defaultSimpleView('pagination.vendra');
 

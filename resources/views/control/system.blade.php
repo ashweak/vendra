@@ -20,6 +20,13 @@
             <p class="mt-2 text-ink-600">No backups found{{ config('control.demo') ? ' (the public demo resets itself instead)' : '' }}.</p>
         @endif
         <p class="hint">Encrypted nightly by <code>vendra:backup</code>. Restoring is done on the server with <code>vendra:restore</code>, never from the web.</p>
+        <h2 class="h2 mt-5">Email</h2>
+        <p class="mt-2">Sending through <strong>{{ config('mail.default') }}</strong> from {{ config('mail.from.address') }}.</p>
+        @error('mail')<p class="mt-2 rounded-xl bg-red-50 px-3 py-2 text-red-800" role="alert">{{ $message }}</p>@enderror
+        @if ($me->can('system.manage'))
+            <form method="POST" action="{{ route('control.system.test-email') }}" class="mt-2">@csrf<button class="btn btn-secondary btn-sm">Send a test email</button></form>
+            <p class="hint">Goes to {{ config('control.alert_email') ?: 'your Control email' }}.</p>
+        @endif
         <h2 class="h2 mt-5">Queue</h2>
         <p class="mt-2">{{ $jobs }} job(s) waiting.</p>
     </section>
