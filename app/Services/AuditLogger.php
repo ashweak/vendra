@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Important edits record actor, timestamp, reason and changes (P5). Never log secrets. */
 class AuditLogger
 {
-    private const REDACT = ['password', 'mfa_secret', 'remember_token', 'token_hash', 'public_token_hash', 'api_key'];
+    private const REDACT = ['password', 'mfa_secret', 'mfa_pending_secret', 'remember_token', 'token_hash', 'public_token_hash', 'api_key'];
 
     public static function log(
         ?int $businessId,

@@ -80,24 +80,35 @@ class AuthController extends Controller
         if ($user->hasMfa()) {
             return redirect()->route('mfa.challenge');
         }
-        $secret = $request->session()->get('mfa_pending_secret') ?? Totp::generateSecret();
-        $request->session()->put('mfa_pending_secret', $secret);
+        // One key per account until it's confirmed: reloading, signing in again or using another browser shows the same key.
+        if (! $user->mfa_pending_secret) {
+            $user->forceFill(['mfa_pending_secret' => Totp::generateSecret()])->save();
+        }
+        $secret = $user->mfa_pending_secret;
 
         return view('auth.mfa-setup', ['secret' => $secret, 'uri' => Totp::uri($secret, $user->email)]);
     }
 
     public function confirmMfaSetup(Request $request)
     {
-        $request->validate(['code' => 'required|string']);
-        $secret = $request->session()->get('mfa_pending_secret');
-        if (! $secret || ! Totp::verify($secret, $request->input('code'))) {
-            return back()->withErrors(['code' => 'That code is not valid. Check your authenticator app’s time and try again.']);
-        }
+        $code = $this->codeFrom($request);
         $user = $request->user();
+        $key = 'mfa-setup:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, 10)) {
+            return back()->withErrors(['code' => 'Too many attempts. Wait a minute and try again.']);
+        }
+        $secret = $user->mfa_pending_secret;
+        // Setup allows a minute either way, for phones whose clock is slightly off.
+        if (! $secret || ! Totp::verify($secret, $code, 2)) {
+            RateLimiter::hit($key, 60);
+
+            return back()->withErrors(['code' => 'That code didn’t match. Use the newest code for Vendra in your app (delete any older Vendra entries) and check that your phone’s time is set automatically.']);
+        }
+        RateLimiter::clear($key);
         $user->mfa_secret = $secret;
+        $user->mfa_pending_secret = null;
         $user->mfa_enabled_at = now();
         $user->save();
-        $request->session()->forget('mfa_pending_secret');
         $request->session()->put('mfa_passed', true);
         AuditLogger::log(null, 'user.mfa_enabled', $user);
 
@@ -115,12 +126,12 @@ class AuthController extends Controller
 
     public function verifyMfa(Request $request)
     {
-        $request->validate(['code' => 'required|string']);
+        $code = $this->codeFrom($request);
         $key = 'mfa:'.$request->user()->id;
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['code' => 'Too many attempts. Wait a minute and try again.']);
         }
-        if (! Totp::verify($request->user()->mfa_secret, $request->input('code'))) {
+        if (! Totp::verify($request->user()->mfa_secret, $code)) {
             RateLimiter::hit($key, 60);
 
             return back()->withErrors(['code' => 'That code is not valid.']);
@@ -129,5 +140,17 @@ class AuthController extends Controller
         $request->session()->put('mfa_passed', true);
 
         return redirect()->intended(route('dashboard.overview'));
+    }
+
+    /** The 6-digit code, from the six boxes (digits[]) or a single "code" field (pasted, older pages, tests). */
+    private function codeFrom(Request $request): string
+    {
+        $request->validate(['code' => 'nullable|string|max:20', 'digits' => 'nullable|array|max:6', 'digits.*' => 'nullable|string|max:1']);
+        $code = preg_replace('/\D/', '', (string) ($request->input('code') ?: implode('', (array) $request->input('digits', []))));
+        if (strlen($code) !== 6) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code' => 'Enter all 6 digits.']);
+        }
+
+        return $code;
     }
 }

@@ -66,7 +66,7 @@ class UserController extends Controller
     public function resetMfa(Request $request, User $user)
     {
         $reason = $this->reason($request);
-        $user->forceFill(['mfa_secret' => null, 'mfa_enabled_at' => null])->save();
+        $user->forceFill(['mfa_secret' => null, 'mfa_pending_secret' => null, 'mfa_enabled_at' => null])->save();
         $this->endSessions($user);
         Audit::log('user.mfa_reset', $user, ['reason' => $reason]);
 

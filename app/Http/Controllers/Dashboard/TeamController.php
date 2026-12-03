@@ -122,7 +122,7 @@ class TeamController extends DashboardController
         // Only for people who work for this business alone; otherwise another business's owner could weaken their sign-in.
         abort_if($m->user->memberships()->where('business_id', '!=', $m->business_id)->where('is_active', true)->exists(), 403,
             'This person also works for another business, so only Vendra support can reset their two-step sign-in.');
-        $m->user->forceFill(['mfa_secret' => null, 'mfa_enabled_at' => null])->save();
+        $m->user->forceFill(['mfa_secret' => null, 'mfa_pending_secret' => null, 'mfa_enabled_at' => null])->save();
         AuditLogger::log($m->business_id, 'team.mfa_reset', $m->user, ['user_id' => $m->user_id]);
 
         return back()->with('status', 'Two-step sign-in reset for '.$m->user->name.'.');

@@ -16,7 +16,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = ['name', 'email', 'password'];
 
-    protected $hidden = ['password', 'remember_token', 'mfa_secret'];
+    protected $hidden = ['password', 'remember_token', 'mfa_secret', 'mfa_pending_secret'];
 
     protected function casts(): array
     {
@@ -25,6 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'locked_at' => 'datetime',
             'mfa_secret' => 'encrypted',
+            'mfa_pending_secret' => 'encrypted',
             'mfa_enabled_at' => 'datetime',
             'disabled_at' => 'datetime',
         ];

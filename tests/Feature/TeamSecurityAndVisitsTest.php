@@ -36,7 +36,7 @@ class TeamSecurityAndVisitsTest extends TestCase
         $this->flushSession();
         $this->actingAs($staff)->get(route('dashboard.overview'))->assertRedirect(route('mfa.setup'));
         $this->actingAs($staff)->get(route('mfa.setup'))->assertOk();
-        $this->actingAs($staff)->post(route('mfa.setup'), ['code' => Totp::code(session('mfa_pending_secret'))]);
+        $this->actingAs($staff)->post(route('mfa.setup'), ['code' => Totp::code($staff->fresh()->mfa_pending_secret)]);
         $this->assertTrue($staff->fresh()->hasMfa());
         $this->actingAs($staff)->get(route('dashboard.overview'))->assertOk();
 

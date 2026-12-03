@@ -343,3 +343,11 @@
 
 /* Honeypot field for spam protection: off-screen, never shown or announced. */
 .hp-field { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* Two-factor code boxes: green one by one on submit, red when a code was wrong. */
+.code-box { transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease, transform .25s ease; }
+.code-box.is-ok { border-color: #16a34a; background-color: #f0fdf4; box-shadow: 0 0 0 3px rgb(22 163 74 / .22); transform: translateY(-2px); }
+.code-box.is-bad { border-color: #dc2626; }
+.code-shake { animation: code-shake .4s ease; }
+@keyframes code-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .code-box { transition: none; } .code-box.is-ok { transform: none; } .code-shake { animation: none; } }

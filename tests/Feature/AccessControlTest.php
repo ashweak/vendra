@@ -89,11 +89,28 @@ class AccessControlTest extends TestCase
         $owner = $this->addMember($b, 'owner');
         $this->actingAs($owner)->get(route('dashboard.overview'))->assertRedirect(route('mfa.setup'));
 
-        $this->actingAs($owner)->get(route('mfa.setup'))->assertOk();
-        $secret = session('mfa_pending_secret');
-        $this->actingAs($owner)->post(route('mfa.setup'), ['code' => '000000'])->assertSessionHasErrors('code');
-        $this->actingAs($owner)->post(route('mfa.setup'), ['code' => Totp::code($secret)])->assertRedirect(route('dashboard.overview'));
+        $this->actingAs($owner)->get(route('mfa.setup'))->assertOk()->assertSee('data-otpauth="otpauth://totp/', false)
+            ->assertSee('aria-label="Digit 6 of 6"', false)->assertSee('js/qrcode.js', false);
+        $secret = $owner->fresh()->mfa_pending_secret;
+        $this->assertNotEmpty($secret);
+        // The same key on every visit until it's confirmed (it doesn't change if the page is reloaded or opened elsewhere).
+        $this->flushSession();
+        $this->actingAs($owner->fresh())->get(route('mfa.setup'))->assertOk()->assertSee(trim(chunk_split($secret, 4, ' ')));
+        $this->assertSame($secret, $owner->fresh()->mfa_pending_secret);
+
+        $wrong = Totp::code($secret) === '000000' ? '111111' : '000000';
+        $this->actingAs($owner)->post(route('mfa.setup'), ['digits' => str_split($wrong)])->assertSessionHasErrors('code');
+        $this->actingAs($owner)->post(route('mfa.setup'), ['digits' => ['1', '2', '3']])->assertSessionHasErrors('code');
+        // The six boxes are sent as digits[]; a code from just before is still accepted.
+        $this->actingAs($owner)->post(route('mfa.setup'), ['digits' => str_split(Totp::code($secret, time() - 30))])->assertRedirect(route('dashboard.overview'));
         $this->assertTrue($owner->fresh()->hasMfa());
+        $this->assertNull($owner->fresh()->mfa_pending_secret);
+        $this->assertSame($secret, $owner->fresh()->mfa_secret);
+
+        // Signing in later: the same six boxes on the code page.
+        $this->flushSession();
+        $this->actingAs($owner->fresh())->get(route('mfa.challenge'))->assertOk()->assertSee('aria-label="Digit 1 of 6"', false);
+        $this->actingAs($owner->fresh())->post(route('mfa.challenge'), ['digits' => str_split(Totp::code($secret))])->assertRedirect(route('dashboard.overview'));
         $this->actingAs($owner)->get(route('dashboard.overview'))->assertOk();
 
         // Staff are not forced into MFA

@@ -177,6 +177,12 @@ await page.goto(`${BASE}/app/orders`); await shot(page, '19-orders');
 if (await page.locator('main table a').count()) { await page.locator('main table a').first().click(); await shot(page, '20-order-detail'); }
 await page.goto(`${BASE}/app/account`); await shot(page, '20b-account');
 await page.goto(`${BASE}/app/settings/billing`); await shot(page, '20d-plan-billing');
+// Two-factor setup: QR code, six code boxes, the green confirmation, and a wrong code (MFA stays off for the rest of the run).
+await page.goto(`${BASE}/mfa/setup`); await page.waitForSelector('[data-otpauth] svg'); await shot(page, '20e-mfa-setup', false);
+await page.locator('[data-code-input] input').first().click(); await page.keyboard.type('123456');
+if (await page.locator('[data-code-input] input').nth(5).inputValue() !== '6') throw new Error('code boxes did not move to the next box while typing');
+await Promise.all([page.waitForNavigation(), (async () => { await page.click('button:has-text("Verify and turn on")'); await page.waitForTimeout(450); await shot(page, '20f-mfa-checking', false); })()]);
+await page.waitForSelector('[data-code-input] [aria-invalid="true"]'); await shot(page, '20g-mfa-wrong-code', false);
 await page.goto(`${BASE}/app/setup`); await shot(page, '20c-setup-legal');
 await page.click('button:has-text("Sign out")');
 
