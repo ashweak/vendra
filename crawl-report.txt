@@ -1,0 +1,824 @@
+No problems found.
+
+  control admin 200 /ctl-ci/
+  control admin 200 /ctl-ci
+  control admin 200 /ctl-ci/billing
+  control admin 200 /ctl-ci/security
+  control admin 200 /ctl-ci/businesses/kislap-cleaning
+  control admin 200 /ctl-ci/businesses/ganda-beauty
+  control admin 200 /ctl-ci/businesses/lumina-studio
+  control admin 200 /ctl-ci/businesses
+  control admin 200 /ctl-ci/users
+  control admin 200 /ctl-ci/support
+  control admin 200 /ctl-ci/system
+  control admin 200 /ctl-ci/more
+  control admin 200 /ctl-ci/security/audit
+control admin: 13 pages checked
+  visitor 200 /
+  visitor 200 /login
+  visitor 200 /register
+  visitor 200 /forgot-password
+  visitor 200 /b/lumina-studio
+  visitor 200 /b/lumina-studio/privacy
+  visitor 200 /b/ganda-beauty
+  visitor 200 /b/ganda-beauty/privacy
+  visitor 200 /b/kislap-cleaning
+  visitor 200 /b/kislap-cleaning/privacy
+  visitor 200 /b/lumina-studio?frame=1&layout=classic
+  visitor 200 /b/lumina-studio?frame=1&layout=brochure
+  visitor 200 /b/lumina-studio?frame=1&layout=spotlight
+  visitor 200 /b/lumina-studio?frame=1&layout=cafe
+  visitor 200 /b/lumina-studio?frame=1&layout=panel
+  visitor 200 /b/lumina-studio?frame=1&layout=shop
+  visitor 200 /b/ganda-beauty?frame=1&layout=classic
+  visitor 200 /b/ganda-beauty?frame=1&layout=brochure
+  visitor 200 /b/ganda-beauty?frame=1&layout=spotlight
+  visitor 200 /b/ganda-beauty?frame=1&layout=cafe
+  visitor 200 /b/ganda-beauty?frame=1&layout=panel
+  visitor 200 /b/ganda-beauty?frame=1&layout=shop
+  visitor 200 /b/kislap-cleaning?frame=1&layout=classic
+  visitor 200 /b/kislap-cleaning?frame=1&layout=brochure
+  visitor 200 /b/kislap-cleaning?frame=1&layout=spotlight
+  visitor 200 /b/kislap-cleaning?frame=1&layout=cafe
+  visitor 200 /b/kislap-cleaning?frame=1&layout=panel
+  visitor 200 /b/kislap-cleaning?frame=1&layout=shop
+  visitor 200 /?lang=en
+  visitor 200 /?lang=fil
+  visitor 200 /privacy
+  visitor 200 /terms
+  visitor 200 /b/lumina-studio/book
+  visitor 200 /b/lumina-studio/quote
+  visitor 200 /b/lumina-studio/track
+  visitor 200 /b/lumina-studio?lang=en
+  visitor 200 /b/lumina-studio?lang=fil
+  visitor 200 /b/lumina-studio/book?service=2
+  visitor 200 /b/lumina-studio/book?service=3
+  visitor 200 /b/lumina-studio/privacy?lang=en
+  visitor 200 /b/lumina-studio/privacy?lang=fil
+  visitor 200 /b/ganda-beauty/order
+  visitor 200 /b/ganda-beauty/track
+  visitor 200 /b/ganda-beauty?lang=en
+  visitor 200 /b/ganda-beauty?lang=fil
+  visitor 200 /b/ganda-beauty/order?items%5B11%5D=1
+  visitor 200 /b/ganda-beauty/order?items%5B9%5D=1
+  visitor 200 /b/ganda-beauty/order?items%5B8%5D=1
+  visitor 200 /b/ganda-beauty/order?items%5B7%5D=1
+  visitor 200 /b/ganda-beauty/privacy?lang=en
+  visitor 200 /b/ganda-beauty/privacy?lang=fil
+  visitor 200 /b/kislap-cleaning/book
+  visitor 200 /b/kislap-cleaning/quote
+  visitor 200 /b/kislap-cleaning/request
+  visitor 200 /b/kislap-cleaning/track
+  visitor 200 /b/kislap-cleaning?lang=en
+  visitor 200 /b/kislap-cleaning?lang=fil
+  visitor 200 /b/kislap-cleaning/book?service=14
+  visitor 200 /b/kislap-cleaning/book?service=13
+  visitor 200 /b/kislap-cleaning/privacy?lang=en
+  visitor 200 /b/kislap-cleaning/privacy?lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=classic&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=classic&lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=brochure&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=brochure&lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=spotlight&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=spotlight&lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=cafe&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=cafe&lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=panel&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=panel&lang=fil
+  visitor 200 /b/lumina-studio?frame=1&layout=shop&lang=en
+  visitor 200 /b/lumina-studio?frame=1&layout=shop&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=classic&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=classic&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=brochure&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=brochure&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=spotlight&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=spotlight&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=cafe&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=cafe&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=panel&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=panel&lang=fil
+  visitor 200 /b/ganda-beauty?frame=1&layout=shop&lang=en
+  visitor 200 /b/ganda-beauty?frame=1&layout=shop&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=classic&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=classic&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=brochure&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=brochure&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=spotlight&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=spotlight&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=cafe&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=cafe&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=panel&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=panel&lang=fil
+  visitor 200 /b/kislap-cleaning?frame=1&layout=shop&lang=en
+  visitor 200 /b/kislap-cleaning?frame=1&layout=shop&lang=fil
+  visitor 200 /b/lumina-studio/book?lang=en
+  visitor 200 /b/lumina-studio/book?lang=fil
+  visitor 200 /b/lumina-studio/quote?lang=en
+  visitor 200 /b/lumina-studio/quote?lang=fil
+  visitor 200 /b/lumina-studio/track?lang=en
+  visitor 200 /b/lumina-studio/track?lang=fil
+  visitor 200 /b/lumina-studio/book?service=2&lang=en
+  visitor 200 /b/lumina-studio/book?service=2&lang=fil
+  visitor 200 /b/ganda-beauty/order?lang=en
+  visitor 200 /b/ganda-beauty/order?lang=fil
+  visitor 200 /b/ganda-beauty/track?lang=en
+  visitor 200 /b/ganda-beauty/track?lang=fil
+  visitor 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  visitor 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  visitor 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  visitor 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  visitor 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  visitor 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  visitor 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  visitor 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  visitor 200 /b/kislap-cleaning/book?lang=en
+  visitor 200 /b/kislap-cleaning/book?lang=fil
+  visitor 200 /b/kislap-cleaning/quote?lang=en
+  visitor 200 /b/kislap-cleaning/quote?lang=fil
+  visitor 200 /b/kislap-cleaning/request?lang=en
+  visitor 200 /b/kislap-cleaning/request?lang=fil
+  visitor 200 /b/kislap-cleaning/track?lang=en
+  visitor 200 /b/kislap-cleaning/track?lang=fil
+  visitor 200 /b/kislap-cleaning/book?service=14&lang=en
+  visitor 200 /b/kislap-cleaning/book?service=14&lang=fil
+visitor: 127 pages checked
+  customer 200 /b/lumina-studio/my
+  customer 200 /b/lumina-studio
+  customer 200 /b/lumina-studio/book
+  customer 200 /b/lumina-studio/quote
+  customer 200 /b/lumina-studio/track
+  customer 200 /b/lumina-studio/my?lang=en
+  customer 200 /b/lumina-studio/my?lang=fil
+  customer 200 /b/lumina-studio/privacy
+  customer 200 application/json /b/lumina-studio/my/data
+  customer 200 /
+  customer 200 /b/lumina-studio?lang=en
+  customer 200 /b/lumina-studio?lang=fil
+  customer 200 /b/lumina-studio/book?service=2
+  customer 200 /b/lumina-studio/book?service=3
+  customer 200 /b/lumina-studio/book?lang=en
+  customer 200 /b/lumina-studio/book?lang=fil
+  customer 200 /b/lumina-studio/quote?lang=en
+  customer 200 /b/lumina-studio/quote?lang=fil
+  customer 200 /b/lumina-studio/track?lang=en
+  customer 200 /b/lumina-studio/track?lang=fil
+  customer 200 /b/lumina-studio/privacy?lang=en
+  customer 200 /b/lumina-studio/privacy?lang=fil
+  customer 200 /?lang=en
+  customer 200 /?lang=fil
+  customer 200 /login
+  customer 200 /register
+  customer 200 /b/ganda-beauty
+  customer 200 /b/kislap-cleaning
+  customer 200 /privacy
+  customer 200 /terms
+  customer 200 /b/lumina-studio/book?service=2&lang=en
+  customer 200 /b/lumina-studio/book?service=2&lang=fil
+  customer 200 /forgot-password
+  customer 200 /b/ganda-beauty/order
+  customer 200 /b/ganda-beauty/track
+  customer 200 /b/ganda-beauty?lang=en
+  customer 200 /b/ganda-beauty?lang=fil
+  customer 200 /b/ganda-beauty/order?items%5B11%5D=1
+  customer 200 /b/ganda-beauty/order?items%5B9%5D=1
+  customer 200 /b/ganda-beauty/order?items%5B8%5D=1
+  customer 200 /b/ganda-beauty/order?items%5B7%5D=1
+  customer 200 /b/ganda-beauty/privacy
+  customer 200 /b/kislap-cleaning/book
+  customer 200 /b/kislap-cleaning/quote
+  customer 200 /b/kislap-cleaning/request
+  customer 200 /b/kislap-cleaning/track
+  customer 200 /b/kislap-cleaning?lang=en
+  customer 200 /b/kislap-cleaning?lang=fil
+  customer 200 /b/kislap-cleaning/book?service=14
+  customer 200 /b/kislap-cleaning/book?service=13
+  customer 200 /b/kislap-cleaning/privacy
+  customer 200 /b/ganda-beauty/order?lang=en
+  customer 200 /b/ganda-beauty/order?lang=fil
+  customer 200 /b/ganda-beauty/track?lang=en
+  customer 200 /b/ganda-beauty/track?lang=fil
+  customer 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  customer 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  customer 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  customer 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  customer 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  customer 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  customer 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  customer 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  customer 200 /b/ganda-beauty/privacy?lang=en
+  customer 200 /b/ganda-beauty/privacy?lang=fil
+  customer 200 /b/kislap-cleaning/book?lang=en
+  customer 200 /b/kislap-cleaning/book?lang=fil
+  customer 200 /b/kislap-cleaning/quote?lang=en
+  customer 200 /b/kislap-cleaning/quote?lang=fil
+  customer 200 /b/kislap-cleaning/request?lang=en
+  customer 200 /b/kislap-cleaning/request?lang=fil
+  customer 200 /b/kislap-cleaning/track?lang=en
+  customer 200 /b/kislap-cleaning/track?lang=fil
+  customer 200 /b/kislap-cleaning/book?service=14&lang=en
+  customer 200 /b/kislap-cleaning/book?service=14&lang=fil
+  customer 200 /b/kislap-cleaning/privacy?lang=en
+  customer 200 /b/kislap-cleaning/privacy?lang=fil
+customer: 77 pages checked
+  owner 200 /app
+  owner 200 /app/conversations
+  owner 200 /app/customers
+  owner 200 /app/catalog
+  owner 200 /app/appointments
+  owner 200 /app/quotations
+  owner 200 /app/reports
+  owner 200 /app/activity
+  owner 200 /app/team
+  owner 200 /app/settings/profile
+  owner 200 /app/account
+  owner 200 /b/lumina-studio
+  owner 200 /app/conversations?state=waiting_for_staff
+  owner 200 /app/appointments?status=pending_approval
+  owner 200 /app/appointments/new
+  owner 200 /app/appointments/4
+  owner 200 /app/appointments/3
+  owner 200 /app/conversations?state=ai_active
+  owner 200 /app/conversations/2
+  owner 200 /app/conversations/1
+  owner 200 /app/customers/6
+  owner 200 /app/customers/5
+  owner 200 /app/catalog/import
+  owner 200 /app/catalog/new
+  owner 200 /app/catalog/2/edit
+  owner 200 /app/catalog/3/edit
+  owner 200 /app/appointments?date=2026-12-02
+  owner 200 /app/appointments?date=2026-12-04
+  owner 200 /app/quotations/1
+  owner 200 /app/settings/appearance
+  owner 200 /app/settings/photos
+  owner 200 /app/settings/hours
+  owner 200 /app/settings/workflow
+  owner 200 /app/settings/knowledge
+  owner 200 /app/settings/unanswered
+  owner 200 /app/settings/assistant
+  owner 200 /app/settings/messenger
+  owner 200 /app/settings/billing
+  owner 200 /app/settings/data
+  owner 200 /app/setup
+  owner 200 /mfa/setup
+  owner 200 /b/lumina-studio/book
+  owner 200 /b/lumina-studio/quote
+  owner 200 /b/lumina-studio/track
+  owner 200 /b/lumina-studio?lang=en
+  owner 200 /b/lumina-studio?lang=fil
+  owner 200 /b/lumina-studio/book?service=2
+  owner 200 /b/lumina-studio/book?service=3
+  owner 200 /b/lumina-studio/privacy
+  owner 200 /
+  owner 200 text/csv /app/catalog/import/template.csv
+  owner 200 /b/lumina-studio?layout=classic&palette=sunny
+  owner 200 /app/settings/unanswered?show=open
+  owner 200 /app/settings/unanswered?show=answered
+  owner 200 text/csv /app/settings/export/customers
+  owner 200 text/csv /app/settings/export/appointments
+  owner 200 text/csv /app/settings/export/orders
+  owner 200 text/csv /app/settings/export/quotations
+  owner 200 text/csv /app/settings/export/service_requests
+  owner 200 /email/verify
+  owner 200 /b/lumina-studio/book?lang=en
+  owner 200 /b/lumina-studio/book?lang=fil
+  owner 200 /b/lumina-studio/quote?lang=en
+  owner 200 /b/lumina-studio/quote?lang=fil
+  owner 200 /b/lumina-studio/track?lang=en
+  owner 200 /b/lumina-studio/track?lang=fil
+  owner 200 /b/lumina-studio/book?service=2&lang=en
+  owner 200 /b/lumina-studio/book?service=2&lang=fil
+  owner 200 /b/lumina-studio/privacy?lang=en
+  owner 200 /b/lumina-studio/privacy?lang=fil
+  owner 200 /?lang=en
+  owner 200 /?lang=fil
+  owner 200 /register
+  owner 200 /b/ganda-beauty
+  owner 200 /b/kislap-cleaning
+  owner 200 /login
+  owner 200 /privacy
+  owner 200 /terms
+  owner 200 /b/lumina-studio?layout=classic&palette=sunny&lang=en
+  owner 200 /b/lumina-studio?layout=classic&palette=sunny&lang=fil
+  owner 200 /app/settings/appearance?layout=classic&palette=sunny
+  owner 200 /b/lumina-studio?preview=off
+  owner 200 /b/lumina-studio/book?lang=en&preview=off
+  owner 200 /b/lumina-studio/book?lang=fil&preview=off
+  owner 200 /b/lumina-studio/quote?lang=en&preview=off
+  owner 200 /b/lumina-studio/quote?lang=fil&preview=off
+  owner 200 /b/lumina-studio/track?lang=en&preview=off
+  owner 200 /b/lumina-studio/track?lang=fil&preview=off
+  owner 200 /b/lumina-studio/book?service=2&lang=en&preview=off
+  owner 200 /b/lumina-studio/book?service=2&lang=fil&preview=off
+  owner 200 /b/lumina-studio/privacy?lang=en&preview=off
+  owner 200 /b/lumina-studio/privacy?lang=fil&preview=off
+  owner 200 /b/ganda-beauty/order
+  owner 200 /b/ganda-beauty/track
+  owner 200 /b/ganda-beauty?lang=en
+  owner 200 /b/ganda-beauty?lang=fil
+  owner 200 /b/ganda-beauty/order?items%5B11%5D=1
+  owner 200 /b/ganda-beauty/order?items%5B9%5D=1
+  owner 200 /b/ganda-beauty/order?items%5B8%5D=1
+  owner 200 /b/ganda-beauty/order?items%5B7%5D=1
+  owner 200 /b/ganda-beauty/privacy
+  owner 200 /b/kislap-cleaning/book
+  owner 200 /b/kislap-cleaning/quote
+  owner 200 /b/kislap-cleaning/request
+  owner 200 /b/kislap-cleaning/track
+  owner 200 /b/kislap-cleaning?lang=en
+  owner 200 /b/kislap-cleaning?lang=fil
+  owner 200 /b/kislap-cleaning/book?service=14
+  owner 200 /b/kislap-cleaning/book?service=13
+  owner 200 /b/kislap-cleaning/privacy
+  owner 200 /b/lumina-studio?lang=en&preview=off
+  owner 200 /b/lumina-studio?lang=fil&preview=off
+  owner 200 /b/ganda-beauty/order?lang=en
+  owner 200 /b/ganda-beauty/order?lang=fil
+  owner 200 /b/ganda-beauty/track?lang=en
+  owner 200 /b/ganda-beauty/track?lang=fil
+  owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  owner 200 /b/ganda-beauty/privacy?lang=en
+  owner 200 /b/ganda-beauty/privacy?lang=fil
+  owner 200 /b/kislap-cleaning/book?lang=en
+  owner 200 /b/kislap-cleaning/book?lang=fil
+  owner 200 /b/kislap-cleaning/quote?lang=en
+  owner 200 /b/kislap-cleaning/quote?lang=fil
+  owner 200 /b/kislap-cleaning/request?lang=en
+  owner 200 /b/kislap-cleaning/request?lang=fil
+  owner 200 /b/kislap-cleaning/track?lang=en
+  owner 200 /b/kislap-cleaning/track?lang=fil
+  owner 200 /b/kislap-cleaning/book?service=14&lang=en
+  owner 200 /b/kislap-cleaning/book?service=14&lang=fil
+  owner 200 /b/kislap-cleaning/privacy?lang=en
+  owner 200 /b/kislap-cleaning/privacy?lang=fil
+owner: 138 pages checked
+  manager 200 /app
+  manager 200 /app/conversations
+  manager 200 /app/customers
+  manager 200 /app/catalog
+  manager 200 /app/appointments
+  manager 200 /app/quotations
+  manager 200 /app/reports
+  manager 200 /app/activity
+  manager 200 /app/team
+  manager 200 /app/account
+  manager 200 /b/lumina-studio
+  manager 200 /app/conversations?state=waiting_for_staff
+  manager 200 /app/appointments?status=pending_approval
+  manager 200 /app/appointments/new
+  manager 200 /app/appointments/4
+  manager 200 /app/appointments/3
+  manager 200 /app/conversations?state=ai_active
+  manager 200 /app/conversations/2
+  manager 200 /app/conversations/1
+  manager 200 /app/customers/6
+  manager 200 /app/customers/5
+  manager 200 /app/catalog/import
+  manager 200 /app/catalog/new
+  manager 200 /app/catalog/2/edit
+  manager 200 /app/catalog/3/edit
+  manager 200 /app/appointments?date=2026-12-02
+  manager 200 /app/appointments?date=2026-12-04
+  manager 200 /app/quotations/1
+  manager 200 /mfa/setup
+  manager 200 /b/lumina-studio/book
+  manager 200 /b/lumina-studio/quote
+  manager 200 /b/lumina-studio/track
+  manager 200 /b/lumina-studio?lang=en
+  manager 200 /b/lumina-studio?lang=fil
+  manager 200 /b/lumina-studio/book?service=2
+  manager 200 /b/lumina-studio/book?service=3
+  manager 200 /b/lumina-studio/privacy
+  manager 200 /
+  manager 200 text/csv /app/catalog/import/template.csv
+  manager 200 /b/lumina-studio/book?lang=en
+  manager 200 /b/lumina-studio/book?lang=fil
+  manager 200 /b/lumina-studio/quote?lang=en
+  manager 200 /b/lumina-studio/quote?lang=fil
+  manager 200 /b/lumina-studio/track?lang=en
+  manager 200 /b/lumina-studio/track?lang=fil
+  manager 200 /b/lumina-studio/book?service=2&lang=en
+  manager 200 /b/lumina-studio/book?service=2&lang=fil
+  manager 200 /b/lumina-studio/privacy?lang=en
+  manager 200 /b/lumina-studio/privacy?lang=fil
+  manager 200 /?lang=en
+  manager 200 /?lang=fil
+  manager 200 /register
+  manager 200 /b/ganda-beauty
+  manager 200 /b/kislap-cleaning
+  manager 200 /login
+  manager 200 /privacy
+  manager 200 /terms
+  manager 200 /b/ganda-beauty/order
+  manager 200 /b/ganda-beauty/track
+  manager 200 /b/ganda-beauty?lang=en
+  manager 200 /b/ganda-beauty?lang=fil
+  manager 200 /b/ganda-beauty/order?items%5B11%5D=1
+  manager 200 /b/ganda-beauty/order?items%5B9%5D=1
+  manager 200 /b/ganda-beauty/order?items%5B8%5D=1
+  manager 200 /b/ganda-beauty/order?items%5B7%5D=1
+  manager 200 /b/ganda-beauty/privacy
+  manager 200 /b/kislap-cleaning/book
+  manager 200 /b/kislap-cleaning/quote
+  manager 200 /b/kislap-cleaning/request
+  manager 200 /b/kislap-cleaning/track
+  manager 200 /b/kislap-cleaning?lang=en
+  manager 200 /b/kislap-cleaning?lang=fil
+  manager 200 /b/kislap-cleaning/book?service=14
+  manager 200 /b/kislap-cleaning/book?service=13
+  manager 200 /b/kislap-cleaning/privacy
+  manager 200 /b/ganda-beauty/order?lang=en
+  manager 200 /b/ganda-beauty/order?lang=fil
+  manager 200 /b/ganda-beauty/track?lang=en
+  manager 200 /b/ganda-beauty/track?lang=fil
+  manager 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  manager 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  manager 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  manager 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  manager 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  manager 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  manager 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  manager 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  manager 200 /b/ganda-beauty/privacy?lang=en
+  manager 200 /b/ganda-beauty/privacy?lang=fil
+  manager 200 /b/kislap-cleaning/book?lang=en
+  manager 200 /b/kislap-cleaning/book?lang=fil
+  manager 200 /b/kislap-cleaning/quote?lang=en
+  manager 200 /b/kislap-cleaning/quote?lang=fil
+  manager 200 /b/kislap-cleaning/request?lang=en
+  manager 200 /b/kislap-cleaning/request?lang=fil
+  manager 200 /b/kislap-cleaning/track?lang=en
+  manager 200 /b/kislap-cleaning/track?lang=fil
+  manager 200 /b/kislap-cleaning/book?service=14&lang=en
+  manager 200 /b/kislap-cleaning/book?service=14&lang=fil
+  manager 200 /b/kislap-cleaning/privacy?lang=en
+  manager 200 /b/kislap-cleaning/privacy?lang=fil
+manager: 101 pages checked
+  staff 200 /app
+  staff 200 /app/conversations
+  staff 200 /app/catalog
+  staff 200 /app/appointments
+  staff 200 /app/quotations
+  staff 200 /app/account
+  staff 200 /b/lumina-studio
+  staff 200 /app/conversations?state=waiting_for_staff
+  staff 200 /app/appointments?status=pending_approval
+  staff 200 /app/appointments/new
+  staff 200 /app/appointments/4
+  staff 200 /app/appointments/3
+  staff 200 /app/conversations?state=ai_active
+  staff 200 /app/appointments?date=2026-12-02
+  staff 200 /app/appointments?date=2026-12-04
+  staff 200 /mfa/setup
+  staff 200 /b/lumina-studio/book
+  staff 200 /b/lumina-studio/quote
+  staff 200 /b/lumina-studio/track
+  staff 200 /b/lumina-studio?lang=en
+  staff 200 /b/lumina-studio?lang=fil
+  staff 200 /b/lumina-studio/book?service=2
+  staff 200 /b/lumina-studio/book?service=3
+  staff 200 /b/lumina-studio/privacy
+  staff 200 /
+  staff 200 /b/lumina-studio/book?lang=en
+  staff 200 /b/lumina-studio/book?lang=fil
+  staff 200 /b/lumina-studio/quote?lang=en
+  staff 200 /b/lumina-studio/quote?lang=fil
+  staff 200 /b/lumina-studio/track?lang=en
+  staff 200 /b/lumina-studio/track?lang=fil
+  staff 200 /b/lumina-studio/book?service=2&lang=en
+  staff 200 /b/lumina-studio/book?service=2&lang=fil
+  staff 200 /b/lumina-studio/privacy?lang=en
+  staff 200 /b/lumina-studio/privacy?lang=fil
+  staff 200 /?lang=en
+  staff 200 /?lang=fil
+  staff 200 /register
+  staff 200 /b/ganda-beauty
+  staff 200 /b/kislap-cleaning
+  staff 200 /login
+  staff 200 /privacy
+  staff 200 /terms
+  staff 200 /b/ganda-beauty/order
+  staff 200 /b/ganda-beauty/track
+  staff 200 /b/ganda-beauty?lang=en
+  staff 200 /b/ganda-beauty?lang=fil
+  staff 200 /b/ganda-beauty/order?items%5B11%5D=1
+  staff 200 /b/ganda-beauty/order?items%5B9%5D=1
+  staff 200 /b/ganda-beauty/order?items%5B8%5D=1
+  staff 200 /b/ganda-beauty/order?items%5B7%5D=1
+  staff 200 /b/ganda-beauty/privacy
+  staff 200 /b/kislap-cleaning/book
+  staff 200 /b/kislap-cleaning/quote
+  staff 200 /b/kislap-cleaning/request
+  staff 200 /b/kislap-cleaning/track
+  staff 200 /b/kislap-cleaning?lang=en
+  staff 200 /b/kislap-cleaning?lang=fil
+  staff 200 /b/kislap-cleaning/book?service=14
+  staff 200 /b/kislap-cleaning/book?service=13
+  staff 200 /b/kislap-cleaning/privacy
+  staff 200 /b/ganda-beauty/order?lang=en
+  staff 200 /b/ganda-beauty/order?lang=fil
+  staff 200 /b/ganda-beauty/track?lang=en
+  staff 200 /b/ganda-beauty/track?lang=fil
+  staff 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  staff 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  staff 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  staff 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  staff 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  staff 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  staff 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  staff 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  staff 200 /b/ganda-beauty/privacy?lang=en
+  staff 200 /b/ganda-beauty/privacy?lang=fil
+  staff 200 /b/kislap-cleaning/book?lang=en
+  staff 200 /b/kislap-cleaning/book?lang=fil
+  staff 200 /b/kislap-cleaning/quote?lang=en
+  staff 200 /b/kislap-cleaning/quote?lang=fil
+  staff 200 /b/kislap-cleaning/request?lang=en
+  staff 200 /b/kislap-cleaning/request?lang=fil
+  staff 200 /b/kislap-cleaning/track?lang=en
+  staff 200 /b/kislap-cleaning/track?lang=fil
+  staff 200 /b/kislap-cleaning/book?service=14&lang=en
+  staff 200 /b/kislap-cleaning/book?service=14&lang=fil
+  staff 200 /b/kislap-cleaning/privacy?lang=en
+  staff 200 /b/kislap-cleaning/privacy?lang=fil
+staff: 87 pages checked
+  retail owner 200 /app
+  retail owner 200 /app/conversations
+  retail owner 200 /app/customers
+  retail owner 200 /app/catalog
+  retail owner 200 /app/orders
+  retail owner 200 /app/reports
+  retail owner 200 /app/activity
+  retail owner 200 /app/team
+  retail owner 200 /app/settings/profile
+  retail owner 200 /app/account
+  retail owner 200 /b/ganda-beauty
+  retail owner 200 /app/conversations?state=waiting_for_staff
+  retail owner 200 /app/orders?status=pending_approval
+  retail owner 200 /app/conversations?state=ai_active
+  retail owner 200 /app/conversations/3
+  retail owner 200 /app/customers/3
+  retail owner 200 /app/catalog/import
+  retail owner 200 /app/catalog/new
+  retail owner 200 /app/catalog/10/edit
+  retail owner 200 /app/catalog/11/edit
+  retail owner 200 /app/orders/new
+  retail owner 200 /app/orders/1
+  retail owner 200 /app/settings/appearance
+  retail owner 200 /app/settings/photos
+  retail owner 200 /app/settings/hours
+  retail owner 200 /app/settings/workflow
+  retail owner 200 /app/settings/knowledge
+  retail owner 200 /app/settings/unanswered
+  retail owner 200 /app/settings/assistant
+  retail owner 200 /app/settings/messenger
+  retail owner 200 /app/settings/billing
+  retail owner 200 /app/settings/data
+  retail owner 200 /app/setup
+  retail owner 200 /mfa/setup
+  retail owner 200 /b/ganda-beauty/order
+  retail owner 200 /b/ganda-beauty/track
+  retail owner 200 /b/ganda-beauty?lang=en
+  retail owner 200 /b/ganda-beauty?lang=fil
+  retail owner 200 /b/ganda-beauty/order?items%5B11%5D=1
+  retail owner 200 /b/ganda-beauty/order?items%5B9%5D=1
+  retail owner 200 /b/ganda-beauty/order?items%5B8%5D=1
+  retail owner 200 /b/ganda-beauty/order?items%5B7%5D=1
+  retail owner 200 /b/ganda-beauty/privacy
+  retail owner 200 /
+  retail owner 200 text/csv /app/catalog/import/template.csv
+  retail owner 200 /b/ganda-beauty?layout=shop&palette=berry
+  retail owner 200 /app/settings/unanswered?show=open
+  retail owner 200 /app/settings/unanswered?show=answered
+  retail owner 200 text/csv /app/settings/export/customers
+  retail owner 200 text/csv /app/settings/export/appointments
+  retail owner 200 text/csv /app/settings/export/orders
+  retail owner 200 text/csv /app/settings/export/quotations
+  retail owner 200 text/csv /app/settings/export/service_requests
+  retail owner 200 /email/verify
+  retail owner 200 /b/ganda-beauty/order?lang=en
+  retail owner 200 /b/ganda-beauty/order?lang=fil
+  retail owner 200 /b/ganda-beauty/track?lang=en
+  retail owner 200 /b/ganda-beauty/track?lang=fil
+  retail owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  retail owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  retail owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  retail owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  retail owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  retail owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  retail owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  retail owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  retail owner 200 /b/ganda-beauty/privacy?lang=en
+  retail owner 200 /b/ganda-beauty/privacy?lang=fil
+  retail owner 200 /?lang=en
+  retail owner 200 /?lang=fil
+  retail owner 200 /register
+  retail owner 200 /b/kislap-cleaning
+  retail owner 200 /b/lumina-studio
+  retail owner 200 /login
+  retail owner 200 /privacy
+  retail owner 200 /terms
+  retail owner 200 /b/ganda-beauty?layout=shop&palette=berry&lang=en
+  retail owner 200 /b/ganda-beauty?layout=shop&palette=berry&lang=fil
+  retail owner 200 /app/settings/appearance?layout=shop&palette=berry
+  retail owner 200 /b/ganda-beauty?preview=off
+  retail owner 200 /b/ganda-beauty/order?lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/order?lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/track?lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/track?lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil&preview=off
+  retail owner 200 /b/ganda-beauty/privacy?lang=en&preview=off
+  retail owner 200 /b/ganda-beauty/privacy?lang=fil&preview=off
+  retail owner 200 /b/kislap-cleaning/book
+  retail owner 200 /b/kislap-cleaning/quote
+  retail owner 200 /b/kislap-cleaning/request
+  retail owner 200 /b/kislap-cleaning/track
+  retail owner 200 /b/kislap-cleaning?lang=en
+  retail owner 200 /b/kislap-cleaning?lang=fil
+  retail owner 200 /b/kislap-cleaning/book?service=14
+  retail owner 200 /b/kislap-cleaning/book?service=13
+  retail owner 200 /b/kislap-cleaning/privacy
+  retail owner 200 /b/lumina-studio/book
+  retail owner 200 /b/lumina-studio/quote
+  retail owner 200 /b/lumina-studio/track
+  retail owner 200 /b/lumina-studio?lang=en
+  retail owner 200 /b/lumina-studio?lang=fil
+  retail owner 200 /b/lumina-studio/book?service=2
+  retail owner 200 /b/lumina-studio/book?service=3
+  retail owner 200 /b/lumina-studio/privacy
+  retail owner 200 /b/ganda-beauty?lang=en&preview=off
+  retail owner 200 /b/ganda-beauty?lang=fil&preview=off
+  retail owner 200 /b/kislap-cleaning/book?lang=en
+  retail owner 200 /b/kislap-cleaning/book?lang=fil
+  retail owner 200 /b/kislap-cleaning/quote?lang=en
+  retail owner 200 /b/kislap-cleaning/quote?lang=fil
+  retail owner 200 /b/kislap-cleaning/request?lang=en
+  retail owner 200 /b/kislap-cleaning/request?lang=fil
+  retail owner 200 /b/kislap-cleaning/track?lang=en
+  retail owner 200 /b/kislap-cleaning/track?lang=fil
+  retail owner 200 /b/kislap-cleaning/book?service=14&lang=en
+  retail owner 200 /b/kislap-cleaning/book?service=14&lang=fil
+  retail owner 200 /b/kislap-cleaning/privacy?lang=en
+  retail owner 200 /b/kislap-cleaning/privacy?lang=fil
+  retail owner 200 /b/lumina-studio/book?lang=en
+  retail owner 200 /b/lumina-studio/book?lang=fil
+  retail owner 200 /b/lumina-studio/quote?lang=en
+  retail owner 200 /b/lumina-studio/quote?lang=fil
+  retail owner 200 /b/lumina-studio/track?lang=en
+  retail owner 200 /b/lumina-studio/track?lang=fil
+  retail owner 200 /b/lumina-studio/book?service=2&lang=en
+  retail owner 200 /b/lumina-studio/book?service=2&lang=fil
+  retail owner 200 /b/lumina-studio/privacy?lang=en
+  retail owner 200 /b/lumina-studio/privacy?lang=fil
+retail owner: 135 pages checked
+  cleaning owner 200 /app
+  cleaning owner 200 /app/conversations
+  cleaning owner 200 /app/customers
+  cleaning owner 200 /app/catalog
+  cleaning owner 200 /app/appointments
+  cleaning owner 200 /app/quotations
+  cleaning owner 200 /app/service-requests
+  cleaning owner 200 /app/reports
+  cleaning owner 200 /app/activity
+  cleaning owner 200 /app/team
+  cleaning owner 200 /app/settings/profile
+  cleaning owner 200 /app/account
+  cleaning owner 200 /b/kislap-cleaning
+  cleaning owner 200 /app/conversations?state=waiting_for_staff
+  cleaning owner 200 /app/appointments?status=pending_approval
+  cleaning owner 200 /app/appointments/new
+  cleaning owner 200 /app/conversations?state=ai_active
+  cleaning owner 200 /app/customers/4
+  cleaning owner 200 /app/catalog/import
+  cleaning owner 200 /app/catalog/new
+  cleaning owner 200 /app/catalog/14/edit
+  cleaning owner 200 /app/catalog/13/edit
+  cleaning owner 200 /app/appointments?date=2026-12-02
+  cleaning owner 200 /app/appointments?date=2026-12-04
+  cleaning owner 200 /app/service-requests/1
+  cleaning owner 200 /app/settings/appearance
+  cleaning owner 200 /app/settings/photos
+  cleaning owner 200 /app/settings/hours
+  cleaning owner 200 /app/settings/workflow
+  cleaning owner 200 /app/settings/knowledge
+  cleaning owner 200 /app/settings/unanswered
+  cleaning owner 200 /app/settings/assistant
+  cleaning owner 200 /app/settings/messenger
+  cleaning owner 200 /app/settings/billing
+  cleaning owner 200 /app/settings/data
+  cleaning owner 200 /app/setup
+  cleaning owner 200 /mfa/setup
+  cleaning owner 200 /b/kislap-cleaning/book
+  cleaning owner 200 /b/kislap-cleaning/quote
+  cleaning owner 200 /b/kislap-cleaning/request
+  cleaning owner 200 /b/kislap-cleaning/track
+  cleaning owner 200 /b/kislap-cleaning?lang=en
+  cleaning owner 200 /b/kislap-cleaning?lang=fil
+  cleaning owner 200 /b/kislap-cleaning/book?service=14
+  cleaning owner 200 /b/kislap-cleaning/book?service=13
+  cleaning owner 200 /b/kislap-cleaning/privacy
+  cleaning owner 200 /
+  cleaning owner 200 text/csv /app/catalog/import/template.csv
+  cleaning owner 200 /b/kislap-cleaning?layout=spotlight&palette=ocean
+  cleaning owner 200 /app/settings/unanswered?show=open
+  cleaning owner 200 /app/settings/unanswered?show=answered
+  cleaning owner 200 text/csv /app/settings/export/customers
+  cleaning owner 200 text/csv /app/settings/export/appointments
+  cleaning owner 200 text/csv /app/settings/export/orders
+  cleaning owner 200 text/csv /app/settings/export/quotations
+  cleaning owner 200 text/csv /app/settings/export/service_requests
+  cleaning owner 200 /email/verify
+  cleaning owner 200 /b/kislap-cleaning/book?lang=en
+  cleaning owner 200 /b/kislap-cleaning/book?lang=fil
+  cleaning owner 200 /b/kislap-cleaning/quote?lang=en
+  cleaning owner 200 /b/kislap-cleaning/quote?lang=fil
+  cleaning owner 200 /b/kislap-cleaning/request?lang=en
+  cleaning owner 200 /b/kislap-cleaning/request?lang=fil
+  cleaning owner 200 /b/kislap-cleaning/track?lang=en
+  cleaning owner 200 /b/kislap-cleaning/track?lang=fil
+  cleaning owner 200 /b/kislap-cleaning/book?service=14&lang=en
+  cleaning owner 200 /b/kislap-cleaning/book?service=14&lang=fil
+  cleaning owner 200 /b/kislap-cleaning/privacy?lang=en
+  cleaning owner 200 /b/kislap-cleaning/privacy?lang=fil
+  cleaning owner 200 /?lang=en
+  cleaning owner 200 /?lang=fil
+  cleaning owner 200 /register
+  cleaning owner 200 /b/ganda-beauty
+  cleaning owner 200 /b/lumina-studio
+  cleaning owner 200 /login
+  cleaning owner 200 /privacy
+  cleaning owner 200 /terms
+  cleaning owner 200 /b/kislap-cleaning?layout=spotlight&palette=ocean&lang=en
+  cleaning owner 200 /b/kislap-cleaning?layout=spotlight&palette=ocean&lang=fil
+  cleaning owner 200 /app/settings/appearance?layout=spotlight&palette=ocean
+  cleaning owner 200 /b/kislap-cleaning?preview=off
+  cleaning owner 200 /b/kislap-cleaning/book?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/book?lang=fil&preview=off
+  cleaning owner 200 /b/kislap-cleaning/quote?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/quote?lang=fil&preview=off
+  cleaning owner 200 /b/kislap-cleaning/request?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/request?lang=fil&preview=off
+  cleaning owner 200 /b/kislap-cleaning/track?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/track?lang=fil&preview=off
+  cleaning owner 200 /b/kislap-cleaning/book?service=14&lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/book?service=14&lang=fil&preview=off
+  cleaning owner 200 /b/kislap-cleaning/privacy?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning/privacy?lang=fil&preview=off
+  cleaning owner 200 /b/ganda-beauty/order
+  cleaning owner 200 /b/ganda-beauty/track
+  cleaning owner 200 /b/ganda-beauty?lang=en
+  cleaning owner 200 /b/ganda-beauty?lang=fil
+  cleaning owner 200 /b/ganda-beauty/order?items%5B11%5D=1
+  cleaning owner 200 /b/ganda-beauty/order?items%5B9%5D=1
+  cleaning owner 200 /b/ganda-beauty/order?items%5B8%5D=1
+  cleaning owner 200 /b/ganda-beauty/order?items%5B7%5D=1
+  cleaning owner 200 /b/ganda-beauty/privacy
+  cleaning owner 200 /b/lumina-studio/book
+  cleaning owner 200 /b/lumina-studio/quote
+  cleaning owner 200 /b/lumina-studio/track
+  cleaning owner 200 /b/lumina-studio?lang=en
+  cleaning owner 200 /b/lumina-studio?lang=fil
+  cleaning owner 200 /b/lumina-studio/book?service=2
+  cleaning owner 200 /b/lumina-studio/book?service=3
+  cleaning owner 200 /b/lumina-studio/privacy
+  cleaning owner 200 /b/kislap-cleaning?lang=en&preview=off
+  cleaning owner 200 /b/kislap-cleaning?lang=fil&preview=off
+  cleaning owner 200 /b/ganda-beauty/order?lang=en
+  cleaning owner 200 /b/ganda-beauty/order?lang=fil
+  cleaning owner 200 /b/ganda-beauty/track?lang=en
+  cleaning owner 200 /b/ganda-beauty/track?lang=fil
+  cleaning owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=en
+  cleaning owner 200 /b/ganda-beauty/order?items%5B11%5D=1&lang=fil
+  cleaning owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=en
+  cleaning owner 200 /b/ganda-beauty/order?items%5B9%5D=1&lang=fil
+  cleaning owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=en
+  cleaning owner 200 /b/ganda-beauty/order?items%5B8%5D=1&lang=fil
+  cleaning owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=en
+  cleaning owner 200 /b/ganda-beauty/order?items%5B7%5D=1&lang=fil
+  cleaning owner 200 /b/ganda-beauty/privacy?lang=en
+  cleaning owner 200 /b/ganda-beauty/privacy?lang=fil
+  cleaning owner 200 /b/lumina-studio/book?lang=en
+  cleaning owner 200 /b/lumina-studio/book?lang=fil
+  cleaning owner 200 /b/lumina-studio/quote?lang=en
+  cleaning owner 200 /b/lumina-studio/quote?lang=fil
+  cleaning owner 200 /b/lumina-studio/track?lang=en
+  cleaning owner 200 /b/lumina-studio/track?lang=fil
+  cleaning owner 200 /b/lumina-studio/book?service=2&lang=en
+  cleaning owner 200 /b/lumina-studio/book?service=2&lang=fil
+  cleaning owner 200 /b/lumina-studio/privacy?lang=en
+  cleaning owner 200 /b/lumina-studio/privacy?lang=fil
+cleaning owner: 136 pages checked
