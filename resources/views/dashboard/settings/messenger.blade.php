@@ -8,8 +8,8 @@
 
     @if (! $enabled)
         <div class="card mt-5">
-            <h2 class="h2">Not available on this server yet</h2>
-            <p class="mt-2 text-sm text-ink-600">The administrator needs to create a Meta app and add <code>FB_APP_SECRET</code> and <code>FB_VERIFY_TOKEN</code> to the server settings (see “Messenger” in the README).</p>
+            <h2 class="h2">Not available yet</h2>
+            <p class="mt-2 text-sm text-ink-600">Connecting Facebook Messenger isn’t available yet. We’ll let you know when it is.</p>
         </div>
     @elseif ($b->messengerConnected())
         <div class="card mt-5">
@@ -32,10 +32,5 @@
         </form>
     @endif
 
-    <div class="card mt-5 text-sm">
-        <h2 class="h2">For the administrator</h2>
-        <p class="mt-2 text-ink-600">Webhook callback URL (subscribe to <code>messages</code>):</p>
-        <p class="mt-1 break-all rounded-lg bg-tile px-3 py-2 font-mono text-xs">{{ route('webhooks.messenger') }}</p>
-    </div>
 </div>
 @endsection

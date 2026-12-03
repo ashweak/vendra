@@ -27,6 +27,10 @@
             <form method="POST" action="{{ route('control.system.test-email') }}" class="mt-2">@csrf<button class="btn btn-secondary btn-sm">Send a test email</button></form>
             <p class="hint">Goes to {{ config('control.alert_email') ?: 'your Control email' }}.</p>
         @endif
+        <h2 class="h2 mt-5">Messenger</h2>
+        <p class="mt-2">{{ \App\Services\Messenger\MessengerClient::enabled() ? 'Turned on.' : 'Off: set FB_APP_SECRET and FB_VERIFY_TOKEN (see README → Messenger).' }}</p>
+        <p class="hint">Webhook callback URL (subscribe to <code>messages</code>):</p>
+        <p class="mt-1 break-all rounded-lg bg-tile px-3 py-2 font-mono text-xs">{{ route('webhooks.messenger') }}</p>
         <h2 class="h2 mt-5">Queue</h2>
         <p class="mt-2">{{ $jobs }} job(s) waiting.</p>
     </section>

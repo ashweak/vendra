@@ -502,7 +502,7 @@ class ControlTest extends TestCase
     {
         $this->enrol();
         config(['mail.default' => 'log']);
-        $this->get(route('control.system'))->assertOk()->assertSee('Send a test email');
+        $this->get(route('control.system'))->assertOk()->assertSee('Send a test email')->assertSee(route('webhooks.messenger'));
         $this->post(route('control.system.test-email'))->assertSessionHasErrors('mail');
 
         config(['mail.default' => 'brevo', 'mail.mailers.brevo.key' => 'k', 'mail.from.address' => 'hello@example.test']);

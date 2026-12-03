@@ -121,7 +121,8 @@ class MessengerTest extends TestCase
         Http::fake(['graph.facebook.com/*/me*' => Http::sequence()->push(['id' => '1234567890', 'name' => 'Lumina Studio'])->push(['id' => '42', 'name' => 'Other Page'])]);
         $b = $this->makeBusiness();
         $owner = $this->addMember($b, 'owner');
-        $this->actingAs($owner)->get(route('dashboard.settings.messenger'))->assertOk()->assertSee(route('webhooks.messenger'));
+        $this->actingAs($owner)->get(route('dashboard.settings.messenger'))->assertOk()->assertSee('Connect Messenger')
+            ->assertDontSee(route('webhooks.messenger'))->assertDontSee('For the administrator');
 
         $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['page_id' => '1234567890', 'token' => 'EAAG-real-looking-page-token-123'])
             ->assertSessionHasNoErrors()->assertSessionHas('status', 'Connected to Lumina Studio. New Messenger chats will appear in your inbox.');

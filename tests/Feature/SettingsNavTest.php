@@ -25,6 +25,23 @@ class SettingsNavTest extends TestCase
         }
     }
 
+    public function test_owner_pages_show_no_server_details(): void
+    {
+        config(['services.messenger.app_secret' => null, 'services.messenger.verify_token' => null]);
+        $b = $this->makeBusiness();
+        $owner = $this->addMember($b, 'owner');
+        $pages = ['profile', 'appearance', 'photos', 'workflow', 'hours', 'knowledge', 'unanswered', 'assistant', 'messenger', 'billing', 'data'];
+        $urls = array_merge(array_map(fn ($p) => route('dashboard.settings.'.$p), $pages), [route('dashboard.account'), route('dashboard.overview'), route('dashboard.team.index')]);
+
+        foreach ($urls as $url) {
+            $html = $this->actingAs($owner)->get($url)->assertOk()->getContent();
+            foreach (['FB_APP_SECRET', 'FB_VERIFY_TOKEN', 'VAPID', 'README', 'administrator', 'server settings', 'artisan', '/webhooks/'] as $secret) {
+                $this->assertStringNotContainsString($secret, $html, "$url shows \"$secret\"");
+            }
+        }
+        $this->actingAs($owner)->get(route('dashboard.settings.messenger'))->assertSee('Not available yet');
+    }
+
     public function test_a_manager_on_the_hours_page_sees_no_settings_menu(): void
     {
         $b = $this->makeBusiness();

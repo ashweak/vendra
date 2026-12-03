@@ -59,7 +59,7 @@
             <button type="button" class="btn btn-primary btn-sm" id="push-on" hidden>Turn on alerts on this device</button>
             <button type="button" class="btn btn-secondary btn-sm" id="push-off" hidden>Turn off alerts on this device</button>
         @endif
-        <p class="text-sm text-ink-600" id="push-status" role="status" aria-live="polite">@unless (\App\Services\WebPush::enabled())Device alerts aren’t set up on this server yet (the administrator adds VAPID keys).@endunless</p>
+        <p class="text-sm text-ink-600" id="push-status" role="status" aria-live="polite">@unless (\App\Services\WebPush::enabled())Device alerts aren’t available yet.@endunless</p>
     </div>
     <p class="hint mt-3">Alerts only say that something new arrived; open Vendra to see the details. You can turn them off here or in your browser settings.</p>
 </section>
