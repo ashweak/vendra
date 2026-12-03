@@ -6,16 +6,9 @@
 <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <section class="card">
         <h2 class="h2">Plan</h2>
-        @if ($subscription)
-            <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <dt class="text-ink-500">Plan</dt><dd>{{ $subscription->plan_name }} <x-status :value="$subscription->status" /></dd>
-                <dt class="text-ink-500">Monthly fee</dt><dd>{{ peso($subscription->monthly_fee_cents) }}</dd>
-                <dt class="text-ink-500">Auto-replies / month</dt><dd>{{ $subscription->ai_monthly_limit }}</dd>
-                <dt class="text-ink-500">Team members</dt><dd>{{ $subscription->staff_limit }} + owner</dd>
-                <dt class="text-ink-500">Renews</dt><dd>{{ $subscription->renews_on?->toFormattedDateString() ?? '—' }}</dd>
-            </dl>
-            <p class="hint mt-3">No unlimited usage and no surprise charges. Vendra fees are separate from your customers’ payments.</p>
-        @endif
+        <p class="mt-2 text-sm">{{ $currentBusiness->plan()->name }} @if ($subscription)<x-status :value="$subscription->status" />@endif</p>
+        <p class="hint">No unlimited usage and no surprise charges. Vendra fees are separate from your customers’ payments.</p>
+        <a href="{{ route('dashboard.settings.billing') }}" class="btn btn-secondary btn-sm mt-3">Plan &amp; billing</a>
     </section>
     <section class="card">
         <h2 class="h2">Export your data</h2>

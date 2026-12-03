@@ -4,12 +4,13 @@
     $nav = [
         ['Overview', 'control.overview', 'home', ['control.overview']],
         ['Businesses', 'control.businesses', 'store', ['control.businesses*']],
+        ['Billing', 'control.billing', 'tag', ['control.billing*']],
         ['Users', 'control.users', 'users', ['control.users*']],
         ['Support', 'control.support', 'lifebuoy', ['control.support*']],
         ['System', 'control.system', 'server', ['control.system*']],
         ['Security', 'control.security', 'shield', ['control.security*', 'control.step-up', 'control.codes']],
     ];
-    $moreActive = request()->routeIs('control.more', 'control.support*', 'control.system*', 'control.security*', 'control.step-up', 'control.codes');
+    $moreActive = request()->routeIs('control.more', 'control.users*', 'control.support*', 'control.system*', 'control.security*', 'control.step-up', 'control.codes');
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-paper">

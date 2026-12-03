@@ -25,6 +25,7 @@ class Admin extends Model
         'reveal' => ['super', 'support'],
         'support.view' => ['super', 'support'],
         'billing.manage' => ['super', 'billing'],
+        'plans.manage' => ['super'],
         'business.status' => ['super'],
         'business.notes' => ['super', 'support', 'billing'],
         'users.lock' => ['super', 'support'],

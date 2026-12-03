@@ -33,11 +33,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'demo.lock' => \App\Http\Middleware\DemoLock::class,
             'spam.guard' => \App\Http\Middleware\SpamGuard::class,
             'page.language' => \App\Http\Middleware\PageLanguage::class,
+            'plan.feature' => \App\Http\Middleware\PlanFeature::class,
             'control.auth' => \App\Http\Middleware\Control\ControlAuthenticate::class,
             'control.can' => \App\Http\Middleware\Control\ControlCan::class,
             'control.step-up' => \App\Http\Middleware\Control\ControlStepUp::class,
         ]);
-        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\EnsureNotLocked::class, \App\Http\Middleware\RunControlPending::class]);
+        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\EnsureNotLocked::class, \App\Http\Middleware\RunControlPending::class, \App\Http\Middleware\RunBillingTick::class]);
         // Vendra Control gets its own stack: separate cookie, strict headers, no Vendra session.
         $middleware->group('control', [
             \App\Http\Middleware\Control\ControlHeaders::class,

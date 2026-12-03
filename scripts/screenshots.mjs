@@ -176,6 +176,7 @@ await login(page, 'owner@ganda.test');
 await page.goto(`${BASE}/app/orders`); await shot(page, '19-orders');
 if (await page.locator('main table a').count()) { await page.locator('main table a').first().click(); await shot(page, '20-order-detail'); }
 await page.goto(`${BASE}/app/account`); await shot(page, '20b-account');
+await page.goto(`${BASE}/app/settings/billing`); await shot(page, '20d-plan-billing');
 await page.goto(`${BASE}/app/setup`); await shot(page, '20c-setup-legal');
 await page.click('button:has-text("Sign out")');
 
@@ -218,6 +219,7 @@ await cp.fill('#reason', 'CI check: unpaid fee'); await cp.click('button:has-tex
 await cp.waitForSelector('text=Waiting:'); await shot(cp, '46-control-suspend-waiting', false);
 await cp.click('button:has-text("Cancel")'); await cp.waitForSelector('text=Cancelled.');
 await cp.goto(`${CTL}/users`); await shot(cp, '47-control-users');
+await cp.goto(`${CTL}/billing`); await shot(cp, '47b-control-billing');
 await cp.goto(`${CTL}/support`); await shot(cp, '48-control-support', false);
 await cp.goto(`${CTL}/system`); await shot(cp, '49-control-system');
 await cp.goto(`${CTL}/security`); await shot(cp, '50-control-security');

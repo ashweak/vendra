@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\Control\PendingAction;
 use App\Models\Control\Probe;
 use App\Models\Control\SignInAttempt;
+use App\Models\PaymentSubmission;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,9 @@ class OverviewController extends Controller
             'total' => Business::count(),
             'newThisWeek' => Business::where('created_at', '>', now()->subWeek())->count(),
             'active30' => $activeIds->count(),
-            'trialsEnding' => Subscription::where('status', 'trial')->whereNotNull('renews_on')->whereBetween('renews_on', [now()->toDateString(), now()->addDays(7)->toDateString()])->count(),
+            'trialsEnding' => Subscription::where('status', 'trial')->whereBetween('trial_ends_at', [now(), now()->addDays(7)])->count(),
+            'paymentsWaiting' => PaymentSubmission::where('status', 'pending')->count(),
+            'pastDue' => Subscription::where('status', 'past_due')->count(),
             'revenueMonth' => (int) SubscriptionPayment::where('verified_at', '>=', now()->startOfMonth())->sum('amount_cents'),
             'usage' => $usage,
             'jobs' => DB::table('jobs')->count(),

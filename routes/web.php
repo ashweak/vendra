@@ -109,9 +109,9 @@ Route::prefix('app')->name('dashboard.')->middleware(['auth', 'mfa', 'business']
     Route::controller(Dashboard\CatalogController::class)->prefix('catalog')->name('catalog.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('new', 'create')->name('create');
-        Route::get('import', 'importForm')->name('import');
-        Route::post('import', 'import')->name('import.store')->middleware(['demo.lock', 'throttle:10,1']);
-        Route::get('import/template.csv', 'template')->name('import.template');
+        Route::get('import', 'importForm')->name('import')->middleware('plan.feature:csv_import');
+        Route::post('import', 'import')->name('import.store')->middleware(['plan.feature:csv_import', 'demo.lock', 'throttle:10,1']);
+        Route::get('import/template.csv', 'template')->name('import.template')->middleware('plan.feature:csv_import');
         Route::post('/', 'store')->name('store')->middleware('demo.lock');
         Route::get('{id}/edit', 'edit')->name('edit');
         Route::put('{id}', 'update')->name('update')->middleware('demo.lock');
@@ -159,7 +159,7 @@ Route::prefix('app')->name('dashboard.')->middleware(['auth', 'mfa', 'business']
         Route::post('{id}/assign', 'assign')->name('assign');
     });
 
-    Route::get('reports', [Dashboard\ReportController::class, 'index'])->name('reports');
+    Route::get('reports', [Dashboard\ReportController::class, 'index'])->name('reports')->middleware('plan.feature:reports');
     Route::get('activity', [Dashboard\ReportController::class, 'logs'])->name('logs');
 
     Route::get('account', [AccountController::class, 'edit'])->name('account');
@@ -178,14 +178,19 @@ Route::prefix('app')->name('dashboard.')->middleware(['auth', 'mfa', 'business']
     // Photos (logo, cover, gallery). Uploads are turned off in the public demo so visitors can't post pictures for everyone.
     Route::controller(Dashboard\PhotoController::class)->prefix('settings/photos')->name('settings.photos')->group(function () {
         Route::get('/', 'index');
-        Route::post('gallery', 'storeGallery')->name('.gallery')->middleware(['demo.lock', 'throttle:20,1']);
+        Route::post('gallery', 'storeGallery')->name('.gallery')->middleware(['plan.feature:gallery', 'demo.lock', 'throttle:20,1']);
         Route::put('gallery/{id}', 'updateGallery')->name('.gallery.update')->middleware('demo.lock');
         Route::delete('gallery/{id}', 'destroyGallery')->name('.gallery.destroy')->middleware('demo.lock');
         Route::post('{kind}', 'upload')->name('.upload')->whereIn('kind', ['logo', 'cover'])->middleware(['demo.lock', 'throttle:20,1']);
         Route::delete('{kind}', 'remove')->name('.remove')->whereIn('kind', ['logo', 'cover'])->middleware('demo.lock');
     });
     Route::get('settings/messenger', [Dashboard\MessengerSettingsController::class, 'show'])->name('settings.messenger');
-    Route::post('settings/messenger', [Dashboard\MessengerSettingsController::class, 'connect'])->middleware(['demo.lock', 'throttle:10,1']);
+    Route::post('settings/messenger', [Dashboard\MessengerSettingsController::class, 'connect'])->middleware(['plan.feature:messenger', 'demo.lock', 'throttle:10,1']);
+    // Plan & billing: owners pay Vendra by GCash/bank and send the reference; Vendra Control confirms it.
+    Route::get('settings/billing', [Dashboard\BillingController::class, 'show'])->name('settings.billing');
+    Route::post('settings/billing/pay', [Dashboard\BillingController::class, 'submit'])->name('settings.billing.pay')->middleware(['demo.lock', 'throttle:10,1']);
+    Route::post('settings/billing/libre', [Dashboard\BillingController::class, 'downgrade'])->name('settings.billing.libre')->middleware('demo.lock');
+    Route::get('settings/billing/qr', [Dashboard\BillingController::class, 'qr'])->name('settings.billing.qr');
     Route::post('settings/messenger/disconnect', [Dashboard\MessengerSettingsController::class, 'disconnect'])->name('settings.messenger.disconnect')->middleware('demo.lock');
     // Questions the auto-assistant couldn't answer → FAQ.
     Route::get('settings/unanswered', [Dashboard\AssistantGapController::class, 'index'])->name('settings.unanswered');

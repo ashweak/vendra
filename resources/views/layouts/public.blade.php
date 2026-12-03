@@ -56,6 +56,10 @@
         </main>
     @endif
     @include('public.partials.footer-'.$chrome[1])
+    @unless ($business->hasFeature('hide_badge'))
+        {{-- Libre plan: a small credit line (Starter and Pro remove it). --}}
+        <p class="bg-paper pt-1 pb-5 text-center text-xs text-ink-500"><a href="{{ url('/') }}" class="underline-offset-2 hover:underline" rel="noopener">{{ __('Made with Vendra') }}</a></p>
+    @endunless
 </div>
 @if (\App\Support\Appearance::framed())
     {{-- Preview window: look only. Links and buttons are inert so the preview stays on this page. --}}

@@ -44,6 +44,13 @@ Route::middleware('control.auth')->group(function () {
         Route::post('businesses/{business}/status', [Control\BusinessController::class, 'status'])->name('businesses.status')->middleware(['control.can:business.status', 'control.step-up']);
         Route::post('businesses/{business}/reveal', [Control\BusinessController::class, 'reveal'])->name('businesses.reveal')->middleware(['control.can:reveal', 'control.step-up']);
 
+        Route::get('billing', [Control\BillingController::class, 'index'])->name('billing');
+        Route::get('billing/proof/{submission}', [Control\BillingController::class, 'proof'])->name('billing.proof')->middleware('control.can:billing.manage');
+        Route::post('billing/{submission}/approve', [Control\BillingController::class, 'approve'])->name('billing.approve')->middleware(['control.can:billing.manage', 'control.step-up']);
+        Route::post('billing/{submission}/reject', [Control\BillingController::class, 'reject'])->name('billing.reject')->middleware('control.can:billing.manage');
+        Route::post('billing/settings', [Control\BillingController::class, 'settings'])->name('billing.settings')->middleware(['control.can:billing.manage', 'control.step-up']);
+        Route::put('billing/plans/{plan}', [Control\BillingController::class, 'plan'])->name('billing.plan')->middleware(['control.can:plans.manage', 'control.step-up']);
+
         Route::get('users', [Control\UserController::class, 'index'])->name('users');
         Route::post('users/{user}/reveal', [Control\UserController::class, 'reveal'])->name('users.reveal')->middleware(['control.can:reveal', 'control.step-up']);
         Route::post('users/{user}/lock', [Control\UserController::class, 'lock'])->name('users.lock')->middleware(['control.can:users.lock', 'control.step-up']);

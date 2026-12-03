@@ -24,6 +24,8 @@
                 [$waiting > 0, $waiting.' change(s) waiting to run', 'control.security', false],
                 [$failedSignIns > 0, $failedSignIns.' failed Control sign-in(s) in 24 hours', 'control.security', $failedSignIns >= 3],
                 [$failedJobs > 0, $failedJobs.' failed background job(s)', 'control.system', false],
+                [$paymentsWaiting > 0, $paymentsWaiting.' payment(s) to confirm', 'control.billing', true],
+                [$pastDue > 0, $pastDue.' business(es) in the 7-day grace period', 'control.billing', false],
                 [$trialsEnding > 0, $trialsEnding.' trial(s) end within 7 days', 'control.businesses', false],
                 [$probes > 0, $probes.' scanner hit(s) on decoy addresses in 24 hours', 'control.security', false],
             ]; $any = collect($items)->contains(fn ($i) => $i[0]); @endphp

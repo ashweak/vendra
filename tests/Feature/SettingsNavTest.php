@@ -13,7 +13,7 @@ class SettingsNavTest extends TestCase
     {
         $b = $this->makeBusiness();
         $owner = $this->addMember($b, 'owner');
-        $pages = ['profile', 'appearance', 'photos', 'workflow', 'hours', 'knowledge', 'unanswered', 'assistant', 'messenger', 'data'];
+        $pages = ['profile', 'appearance', 'photos', 'workflow', 'hours', 'knowledge', 'unanswered', 'assistant', 'messenger', 'billing', 'data'];
 
         foreach ($pages as $page) {
             $url = route('dashboard.settings.'.$page);

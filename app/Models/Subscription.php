@@ -16,7 +16,12 @@ class Subscription extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'renews_on' => 'date'];
+        return ['starts_on' => 'date', 'renews_on' => 'date', 'trial_ends_at' => 'datetime', 'grace_ends_at' => 'datetime', 'reminded_for' => 'date'];
+    }
+
+    public function plan(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
     }
 
     public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany

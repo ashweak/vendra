@@ -20,3 +20,6 @@ Schedule::command('vendra:demo-reset')->everySixHours();
 Schedule::command('control:run-pending')->everyMinute()->withoutOverlapping();
 Schedule::command('control:verify-audit')->dailyAt('18:40') // 02:40 Manila
     ->when(fn () => (string) config('control.path') !== '' && ! config('control.demo'));
+
+// Plans: reminders 7 days before the end, 7 days' grace, then Libre (also runs after requests on sleeping hosts).
+Schedule::command('vendra:billing')->dailyAt('00:10'); // 08:10 Manila

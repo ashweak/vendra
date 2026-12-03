@@ -43,7 +43,45 @@ class ImageStore
         return $this->storeBytes((string) file_get_contents($file), $dir, $maxWidth, $maxHeight, $square, 'image');
     }
 
+    /**
+     * Checks, strips and shrinks a picture without saving it anywhere (payment screenshots are kept in
+     * the database). @return array{0: string, 1: string} bytes and MIME type
+     */
+    public function reencode(UploadedFile $file, int $maxWidth, int $maxHeight, string $field = 'image'): array
+    {
+        $dst = $this->prepare((string) file_get_contents($file->getRealPath()), $maxWidth, $maxHeight, false, $field);
+        [$encoded, $ext] = $this->encode($dst);
+        return [$encoded, 'image/'.($ext === 'jpg' ? 'jpeg' : $ext)];
+    }
+
     private function storeBytes(string $bytes, string $dir, int $maxWidth, int $maxHeight, bool $square, string $field): string
+    {
+        $dst = $this->prepare($bytes, $maxWidth, $maxHeight, $square, $field);
+        $tw = imagesx($dst);
+        $th = imagesy($dst);
+        [$encoded, $ext] = $this->encode($dst);
+
+        $base = trim($dir, '/').'/'.Str::random(32).'-'.$tw.'w';
+        $files = [$base.'.'.$ext => $encoded];
+        foreach (self::VARIANTS as $vw) {
+            if ($tw > $vw) {
+                $vh = max(1, (int) round($th * $vw / $tw));
+                $files[$base.'-'.$vw.'.'.$ext] = $this->encode($this->resample($dst, 0, 0, $tw, $th, $vw, $vh))[0];
+            }
+        }
+        $disk = Storage::disk(self::disk());
+        foreach ($files as $path => $data) {
+            if (! $disk->put($path, $data)) {
+                $disk->delete(array_keys($files));
+                throw ValidationException::withMessages([$field => 'We couldn’t save that picture right now. Please try again.']);
+            }
+        }
+
+        return array_key_first($files);
+    }
+
+    /** Validates, orients, crops (square) and scales a picture. */
+    private function prepare(string $bytes, int $maxWidth, int $maxHeight, bool $square, string $field): \GdImage
     {
         $info = @getimagesizefromstring($bytes);
         if (! $info || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
@@ -70,26 +108,7 @@ class ImageStore
         $tw = max(1, (int) round($sw * $scale));
         $th = max(1, (int) round($sh * $scale));
 
-        $dst = $this->resample($src, $sx, $sy, $sw, $sh, $tw, $th);
-        [$encoded, $ext] = $this->encode($dst);
-
-        $base = trim($dir, '/').'/'.Str::random(32).'-'.$tw.'w';
-        $files = [$base.'.'.$ext => $encoded];
-        foreach (self::VARIANTS as $vw) {
-            if ($tw > $vw) {
-                $vh = max(1, (int) round($th * $vw / $tw));
-                $files[$base.'-'.$vw.'.'.$ext] = $this->encode($this->resample($dst, 0, 0, $tw, $th, $vw, $vh))[0];
-            }
-        }
-        $disk = Storage::disk(self::disk());
-        foreach ($files as $path => $data) {
-            if (! $disk->put($path, $data)) {
-                $disk->delete(array_keys($files));
-                throw ValidationException::withMessages([$field => 'We couldn’t save that picture right now. Please try again.']);
-            }
-        }
-
-        return array_key_first($files);
+        return $this->resample($src, $sx, $sy, $sw, $sh, $tw, $th);
     }
 
     private function resample(\GdImage $src, int $sx, int $sy, int $sw, int $sh, int $tw, int $th): \GdImage

@@ -6,7 +6,7 @@
     $groups = [
         'Your business' => [['Profile', 'dashboard.settings.profile', 'home'], ['Appearance', 'dashboard.settings.appearance', 'spark'], ['Photos', 'dashboard.settings.photos', 'folder'], ['Hours', 'dashboard.settings.hours', 'clock']],
         'Customers & chat' => [['Modules & workflow', 'dashboard.settings.workflow', 'list'], ['Policies & FAQ', 'dashboard.settings.knowledge', 'doc'], ['Unanswered questions', 'dashboard.settings.unanswered', 'inbox'], ['Auto-assistant', 'dashboard.settings.assistant', 'chat'], ['Messenger', 'dashboard.settings.messenger', 'globe']],
-        'Account' => [['Data, support & plan', 'dashboard.settings.data', 'shield'], ['Setup checklist', 'dashboard.onboarding', 'check']],
+        'Account' => [['Plan & billing', 'dashboard.settings.billing', 'tag'], ['Data & support', 'dashboard.settings.data', 'shield'], ['Setup checklist', 'dashboard.onboarding', 'check']],
     ];
 @endphp
 @if (! $currentMembership->can('settings.manage'))

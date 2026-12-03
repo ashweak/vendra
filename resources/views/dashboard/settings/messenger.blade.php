@@ -2,6 +2,7 @@
 @section('title', 'Messenger')
 @section('heading', 'Settings')
 @section('settings')
+<x-plan-note feature="messenger" class="mb-4" />
 <div class="max-w-2xl">
     <p class="text-sm text-ink-600">Connect your Facebook Page and its Messenger chats come into the same inbox as your website chat: the auto-assistant answers, prepares drafts customers confirm with a button, and hands off to your team. Staff replies from Vendra are sent back to Messenger.</p>
 

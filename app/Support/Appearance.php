@@ -104,12 +104,13 @@ class Appearance
     /** Layout to render: the visitor's preview if any, else the saved one. */
     public static function layout(Business $business): string
     {
-        return self::preview($business)['layout'] ?? self::resolveLayout($business->layout);
+        // Plans without "custom_look" show the Classic look; the saved choice comes back on upgrade.
+        return self::preview($business)['layout'] ?? self::resolveLayout($business->hasFeature('custom_look') ? $business->layout : null);
     }
 
     /** Palette to render: the visitor's preview if any, else the saved one. */
     public static function palette(Business $business): string
     {
-        return self::preview($business)['palette'] ?? self::resolvePalette($business->palette);
+        return self::preview($business)['palette'] ?? self::resolvePalette($business->hasFeature('custom_look') ? $business->palette : null);
     }
 }

@@ -24,4 +24,16 @@ class Notifier
             Log::warning('Vendra notification failed', ['business' => $business->id, 'title' => $title, 'error' => $e->getMessage()]);
         }
     }
+
+    /** Billing news goes to owners only. */
+    public static function owners(Business $business, string $title, string $body, ?string $url = null): void
+    {
+        try {
+            foreach ($business->activeStaff()->where('memberships.role', 'owner')->get() as $u) {
+                $u->notify(new StaffAlert($title, $body, $url, $business->id));
+            }
+        } catch (Throwable $e) {
+            Log::warning('Vendra owner notification failed', ['business' => $business->id, 'title' => $title, 'error' => $e->getMessage()]);
+        }
+    }
 }

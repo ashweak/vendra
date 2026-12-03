@@ -8,6 +8,7 @@ use App\Control\PendingActions;
 use App\Models\Business;
 use App\Models\Control\Note;
 use App\Models\Control\PendingAction;
+use App\Models\Plan;
 use App\Models\SubscriptionPayment;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class BusinessController extends Controller
             'business' => $business->load('subscription.payments'),
             'owner' => $owner,
             'ownerEmail' => Mask::email($owner?->email),
+            'plans' => Plan::orderBy('sort')->get(),
             'ownerPhone' => Mask::phone($business->phone),
             'revealed' => session('control.revealed.'.$business->id),
             'team' => $business->memberships()->where('is_active', true)->count(),
@@ -53,20 +55,28 @@ class BusinessController extends Controller
     public function plan(Request $request, Business $business)
     {
         $data = $request->validate([
-            'plan_name' => 'required|string|max:60', 'status' => 'required|in:trial,active,past_due,cancelled',
-            'monthly_fee' => 'required|numeric|min:0|max:1000000', 'ai_monthly_limit' => 'required|integer|min:0|max:100000',
-            'staff_limit' => 'required|integer|min:0|max:100', 'renews_on' => 'nullable|date', 'notes' => 'nullable|string|max:1000',
+            'plan_id' => 'required|exists:plans,id', 'billing_cycle' => 'required|in:monthly,yearly',
+            'status' => 'required|in:trial,active,past_due,cancelled',
+            'renews_on' => 'nullable|date', 'trial_ends_at' => 'nullable|date', 'notes' => 'nullable|string|max:1000',
         ]);
+        $plan = Plan::findOrFail($data['plan_id']);
         $sub = $business->subscription ?? $business->subscription()->make(['starts_on' => now()->toDateString()]);
-        $before = $sub->exists ? $sub->only('plan_name', 'status', 'monthly_fee_cents', 'ai_monthly_limit', 'staff_limit') : [];
+        $keys = ['plan_name', 'status', 'billing_cycle', 'monthly_fee_cents', 'ai_monthly_limit', 'staff_limit', 'renews_on', 'trial_ends_at'];
+        $before = $sub->exists ? $sub->only($keys) : [];
+        $plan->applyTo($sub);
         $sub->fill([
-            'plan_name' => $data['plan_name'], 'status' => $data['status'], 'monthly_fee_cents' => Money::toCents($data['monthly_fee']),
-            'ai_monthly_limit' => (int) $data['ai_monthly_limit'], 'staff_limit' => (int) $data['staff_limit'],
-            'renews_on' => $data['renews_on'] ?? null, 'notes' => $data['notes'] ?? null,
+            'status' => $plan->isFree() ? 'active' : $data['status'], 'billing_cycle' => $data['billing_cycle'],
+            'renews_on' => $plan->isFree() ? null : ($data['renews_on'] ?? null),
+            'trial_ends_at' => $data['status'] === 'trial' && ! $plan->isFree() && ! empty($data['trial_ends_at']) ? \Illuminate\Support\Carbon::parse($data['trial_ends_at'], 'Asia/Manila')->endOfDay()->utc() : null,
+            'notes' => $data['notes'] ?? null,
         ]);
+        if ($sub->status !== 'past_due') {
+            $sub->grace_ends_at = null;
+        }
+        $sub->reminded_for = null;
         $sub->business_id = $business->id;
         $sub->save();
-        Audit::log('business.plan_updated', $business, ['before' => $before, 'after' => $sub->only('plan_name', 'status', 'monthly_fee_cents', 'ai_monthly_limit', 'staff_limit')]);
+        Audit::log('business.plan_updated', $business, ['before' => $before, 'after' => $sub->only($keys)]);
 
         return back()->with('status', 'Plan saved.');
     }

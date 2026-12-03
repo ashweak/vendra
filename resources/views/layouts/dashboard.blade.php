@@ -92,6 +92,26 @@
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-secondary btn-sm">Sign out</button></form>
         </header>
         <main class="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8">
+            @php
+                $billSub = $b->subscription;
+                $billEnds = $billSub?->status === 'trial' ? $billSub->trial_ends_at : ($billSub?->status === 'active' && $billSub->renews_on ? $billSub->renews_on->copy()->endOfDay() : null);
+                $billSoon = $billEnds && $billEnds->lte(now()->addDays(\App\Services\Billing::REMIND_DAYS)) && ! $billSub->plan?->isFree();
+            @endphp
+            @if ($m->can('settings.manage') && ($billSub?->status === 'past_due' || $billSoon))
+                {{-- Plan reminders for owners: trial or plan ending, or in the 7-day grace period. --}}
+                <div @class(['mb-4 flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm', 'border-red-200 bg-red-50 text-red-900' => $billSub->status === 'past_due', 'border-sun bg-sun-soft text-ink-900' => $billSub->status !== 'past_due']) role="status">
+                    <span class="flex-1">
+                        @if ($billSub->status === 'past_due')
+                            Your {{ $b->plan()->name }} plan has ended. Renew by {{ local_time($billSub->grace_ends_at, $b->timezone) }} to keep it — after that you move to the free Libre plan (nothing is deleted).
+                        @elseif ($billSub->status === 'trial')
+                            Your free Pro trial ends {{ local_time($billEnds, $b->timezone) }}.
+                        @else
+                            Your {{ $b->plan()->name }} plan renews on {{ $billSub->renews_on->format('M j') }}.
+                        @endif
+                    </span>
+                    <a href="{{ route('dashboard.settings.billing') }}" class="font-semibold underline underline-offset-2">Plan &amp; billing</a>
+                </div>
+            @endif
             @php $supportGrant = $b->supportGrants()->whereNull('revoked_at')->where('expires_at', '>', now())->with('admin')->latest()->first(); @endphp
             @if ($supportGrant)
                 {{-- Owners always see when Vendra support can look at their business. --}}

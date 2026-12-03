@@ -2,6 +2,10 @@
 @section('title', 'Workflow')
 @section('heading', 'Settings')
 @section('settings')
+@php $planLimit = $currentBusiness->plan()->module_limit; @endphp
+@if ($planLimit !== null)
+    <p class="mb-4 rounded-xl bg-sun-soft px-4 py-3 text-sm">Your {{ $currentBusiness->plan()->name }} plan includes {{ $planLimit }} module{{ $planLimit === 1 ? '' : 's' }}.@if ($currentBusiness->pausedModules()) Paused for now: {{ collect($currentBusiness->pausedModules())->map(fn ($m) => config('vendra.modules.'.$m))->join(', ') }}.@endif <a href="{{ route('dashboard.settings.billing') }}" class="font-semibold underline underline-offset-2">See plans</a></p>
+@endif
 @php $b = $currentBusiness; $s = fn ($k) => old($k, $b->setting($k)); @endphp
 <form method="POST" action="{{ route('dashboard.settings.workflow') }}" class="max-w-3xl space-y-4">
     @csrf @method('PUT')

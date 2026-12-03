@@ -38,6 +38,33 @@ class DatabaseSeeder extends Seeder
 
         // Demo accounts use invented .test addresses, so mark them verified.
         User::query()->update(['email_verified_at' => now()]);
+
+        $this->plans();
+    }
+
+    /** Fictional plan states for the demo: Lumina on Pro (monthly), Ganda on Starter (yearly), Kislap in its Pro trial. */
+    private function plans(): void
+    {
+        $starter = \App\Models\Plan::byKey('starter');
+        $ganda = Business::where('slug', 'ganda-beauty')->first()->subscription;
+        $ganda->billing_cycle = 'yearly';
+        $ganda->forceFill(['renews_on' => now()->addMonths(9)->toDateString()]);
+        $starter->applyTo($ganda)->save();
+        $ganda->payments()->create(['amount_cents' => $starter->price_yearly_cents, 'reference' => 'GCASH-DEMO-0001', 'verified_at' => now()->subMonths(3)]);
+
+        Business::where('slug', 'lumina-studio')->first()->subscription->payments()
+            ->create(['amount_cents' => 69900, 'reference' => 'GCASH-DEMO-0002', 'verified_at' => now()->subDays(10)]);
+
+        Business::where('slug', 'kislap-cleaning')->first()->subscription
+            ->forceFill(['status' => 'trial', 'renews_on' => null, 'trial_ends_at' => now()->addDays(12)])->save();
+
+        // A payment waiting in Vendra Control's queue, and fictional pay details (the demo never takes real money).
+        $kislap = Business::where('slug', 'kislap-cleaning')->first();
+        $waiting = new \App\Models\PaymentSubmission(['plan_id' => $starter->id, 'billing_cycle' => 'monthly', 'amount_cents' => $starter->price_monthly_cents,
+            'reference' => 'GCASH-DEMO-0003', 'status' => 'pending', 'submitted_by' => $kislap->owner()?->id]);
+        $waiting->business_id = $kislap->id;
+        $waiting->save();
+        \App\Models\PlatformSetting::put('billing.pay', ['gcash_number' => '0900 000 0000', 'gcash_name' => 'Vendra Demo (fictional)', 'bank' => '']);
     }
 
     private function business(array $attrs, string $ownerName, string $ownerEmail): array
@@ -56,8 +83,10 @@ class DatabaseSeeder extends Seeder
         }
         $owner = User::create(['name' => $ownerName, 'email' => $ownerEmail, 'password' => 'password']);
         $this->member($b, $owner, 'owner');
-        Subscription::create(['business_id' => $b->id, 'plan_name' => 'Local demo', 'status' => 'trial', 'ai_monthly_limit' => 300,
-            'staff_limit' => 3, 'starts_on' => now()->toDateString()]);
+        // Demo plans (fictional): Pro, paid monthly. Ganda and Kislap are adjusted at the end of run().
+        $sub = new Subscription(['status' => 'active', 'billing_cycle' => 'monthly', 'starts_on' => now()->subMonths(2)->toDateString(), 'renews_on' => now()->addDays(20)->toDateString()]);
+        $sub->business_id = $b->id;
+        \App\Models\Plan::byKey('pro')->applyTo($sub)->save();
 
         return [$b, $owner];
     }

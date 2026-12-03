@@ -63,18 +63,18 @@
         @if ($me->can('billing.manage'))
             <form method="POST" action="{{ route('control.businesses.plan', $business) }}" class="mt-3 space-y-3">@csrf @method('PUT')
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div><label class="label" for="plan_name">Plan name</label><input id="plan_name" name="plan_name" class="input" value="{{ $sub?->plan_name ?? 'Pilot' }}" required maxlength="60"></div>
+                    <div><label class="label" for="plan_id">Plan</label><select id="plan_id" name="plan_id" class="input">@foreach ($plans as $p)<option value="{{ $p->id }}" @selected(($sub?->plan_id ?? $plans->firstWhere('key', 'pro')?->id) === $p->id)>{{ $p->name }} ({{ $p->isFree() ? 'free' : peso($p->price_monthly_cents).'/mo' }})</option>@endforeach</select></div>
+                    <div><label class="label" for="pcycle">Paid</label><select id="pcycle" name="billing_cycle" class="input">@foreach (['monthly' => 'Monthly', 'yearly' => 'Yearly'] as $v => $l)<option value="{{ $v }}" @selected(($sub?->billing_cycle ?? 'monthly') === $v)>{{ $l }}</option>@endforeach</select></div>
                     <div><label class="label" for="pstatus">Plan state</label><select id="pstatus" name="status" class="input">@foreach (['trial', 'active', 'past_due', 'cancelled'] as $s)<option value="{{ $s }}" @selected($sub?->status === $s)>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>@endforeach</select></div>
-                    <div><label class="label" for="fee">Monthly fee (₱)</label><input id="fee" name="monthly_fee" type="number" step="0.01" min="0" class="input" value="{{ ($sub?->monthly_fee_cents ?? 0) / 100 }}"></div>
-                    <div><label class="label" for="ai">Auto-replies / month</label><input id="ai" name="ai_monthly_limit" type="number" min="0" class="input" value="{{ $sub?->ai_monthly_limit ?? 300 }}"></div>
-                    <div><label class="label" for="staff">Staff limit</label><input id="staff" name="staff_limit" type="number" min="0" class="input" value="{{ $sub?->staff_limit ?? 3 }}"></div>
-                    <div><label class="label" for="renews">Renews on</label><input id="renews" name="renews_on" type="date" class="input" value="{{ $sub?->renews_on?->toDateString() }}"></div>
+                    <div><label class="label" for="renews">Paid until</label><input id="renews" name="renews_on" type="date" class="input" value="{{ $sub?->renews_on?->toDateString() }}"></div>
+                    <div><label class="label" for="trialend">Trial ends</label><input id="trialend" name="trial_ends_at" type="date" class="input" value="{{ $sub?->trial_ends_at?->toDateString() }}"></div>
                 </div>
+                <p class="hint">Limits come from the plan (edit plans in Billing). Payments are confirmed in Billing; this form is for corrections.</p>
                 <div><label class="label" for="pnotes">Notes</label><textarea id="pnotes" name="notes" class="input" rows="2" maxlength="1000">{{ $sub?->notes }}</textarea></div>
                 <button class="btn btn-primary btn-sm">Save plan</button>
             </form>
         @else
-            <p class="mt-2">{{ $sub?->plan_name ?? 'No plan' }} · {{ str_replace('_', ' ', $sub?->status ?? '') }} · {{ peso($sub?->monthly_fee_cents ?? 0) }}/month · {{ $sub?->ai_monthly_limit ?? '—' }} auto-replies · {{ $sub?->staff_limit ?? '—' }} staff</p>
+            <p class="mt-2">{{ $sub?->plan_name ?? 'No plan' }} · {{ str_replace('_', ' ', $sub?->status ?? '') }} · {{ $sub?->billing_cycle }} · {{ $sub?->ai_monthly_limit ?? '—' }} auto-replies · owner + {{ $sub?->staff_limit ?? '—' }} staff</p>
         @endif
     </section>
 

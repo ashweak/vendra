@@ -2,6 +2,7 @@
 @section('title', 'Appearance')
 @section('heading', 'Settings')
 @section('settings')
+<x-plan-note feature="custom_look" class="mb-4" />
 @php
     $b = $currentBusiness;
     // Pre-select from a preview ("Use this look") when given, otherwise the saved choice.

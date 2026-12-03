@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Support\Appearance;
 use App\Models\Business;
 use App\Models\Membership;
-use App\Models\Subscription;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -55,10 +54,7 @@ class OnboardingController extends Controller
         $m = new Membership(['user_id' => $request->user()->id, 'role' => 'owner']);
         $m->business_id = $business->id;
         $m->save();
-        Subscription::create([
-            'business_id' => $business->id, 'plan_name' => 'Local trial', 'status' => 'trial',
-            'ai_monthly_limit' => config('vendra.ai.default_monthly_limit'), 'staff_limit' => 3, 'starts_on' => now()->toDateString(),
-        ]);
+        \App\Services\Billing::startTrial($business); // 30 days of Pro, then pay or move to the free Libre plan
         $request->session()->put('active_business_id', $business->id);
         AuditLogger::log($business->id, 'business.created', $business);
 

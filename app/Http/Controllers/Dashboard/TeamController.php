@@ -33,9 +33,8 @@ class TeamController extends DashboardController
         $this->authorizeAbility('team.manage');
         $b = $this->business();
         $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:190', 'role' => 'required|in:manager,staff']);
-        $limit = $b->subscription?->staff_limit ?? 3;
-        if ($b->memberships()->where('is_active', true)->count() >= $limit + 1) {
-            return back()->withErrors(['rule' => "Your plan allows {$limit} team members besides the owner."]);
+        if ($full = $this->teamFull($b)) {
+            return back()->withErrors(['rule' => $full]);
         }
 
         $temp = null;
@@ -63,6 +62,9 @@ class TeamController extends DashboardController
         $m = $this->business()->memberships()->findOrFail($id);
         abort_if($m->role === 'owner', 422, 'Use ownership transfer to change the owner.');
         $data = $request->validate(['role' => 'required|in:manager,staff', 'is_active' => 'required|boolean']);
+        if ($data['is_active'] && ! $m->is_active && ($full = $this->teamFull($this->business()))) {
+            return back()->withErrors(['rule' => $full]);
+        }
         $before = $m->only('role', 'is_active');
         $m->update($data);
         if (! $m->is_active) {
@@ -124,5 +126,18 @@ class TeamController extends DashboardController
         AuditLogger::log($m->business_id, 'team.mfa_reset', $m->user, ['user_id' => $m->user_id]);
 
         return back()->with('status', 'Two-step sign-in reset for '.$m->user->name.'.');
+    }
+
+    /** Why another active team member isn't allowed on this plan, or null when there's room. */
+    private function teamFull(\App\Models\Business $b): ?string
+    {
+        $limit = $b->subscription?->staff_limit ?? $b->plan()->staff_limit;
+        if ($b->memberships()->where('is_active', true)->count() < $limit + 1) {
+            return null;
+        }
+
+        return $limit === 0
+            ? 'Your '.$b->plan()->name.' plan is for the owner only. Upgrade in Plan & billing to add your team.'
+            : "Your plan allows {$limit} team members besides the owner.";
     }
 }

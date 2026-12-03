@@ -139,7 +139,7 @@ class AssistantTools
             'email' => $b->email,
             'opening_hours' => $hours,
             'staff_response_hours' => $b->setting('response_hours'),
-            'enabled_actions' => array_values($b->modules ?? []),
+            'enabled_actions' => $b->activeModules(),
             'fulfillment_methods' => $b->moduleEnabled('orders') ? $b->setting('fulfillment_methods') : [],
             'cancellation_policy_hours' => $b->setting('cancellation_hours'),
             'published_knowledge' => $b->knowledgeEntries()->where('is_published', true)->get(['kind', 'title', 'body'])->toArray(),

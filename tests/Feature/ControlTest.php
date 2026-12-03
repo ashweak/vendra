@@ -9,6 +9,9 @@ use App\Models\Control\Admin;
 use App\Models\Control\AuditEntry;
 use App\Models\Control\ControlSession;
 use App\Models\Control\Probe;
+use App\Models\PaymentSubmission;
+use App\Models\Plan;
+use App\Models\PlatformSetting;
 use App\Models\SupportGrant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -178,14 +181,17 @@ class ControlTest extends TestCase
 
         $this->get(route('control.businesses.show', $b))->assertOk()->assertDontSee('Save plan')->assertDontSee('>Suspend<', false);
         $this->get(route('control.security.audit'))->assertOk();
-        $this->put(route('control.businesses.plan', $b), ['plan_name' => 'X', 'status' => 'active', 'monthly_fee' => 1, 'ai_monthly_limit' => 1, 'staff_limit' => 1])->assertForbidden();
+        $this->put(route('control.businesses.plan', $b), ['plan_id' => Plan::byKey('starter')->id, 'billing_cycle' => 'monthly', 'status' => 'active'])->assertForbidden();
+        $this->get(route('control.billing'))->assertOk()->assertDontSee('Save payment details')->assertDontSee('Save Starter');
         $this->post(route('control.businesses.status', $b), ['to' => 'suspended', 'reason' => 'x'])->assertForbidden();
         $this->post(route('control.security.admins.add'), ['name' => 'X', 'email' => 'x@example.test', 'role' => 'super'])->assertForbidden();
         $this->signOut();
 
         [, $billing] = $this->enrol('billing@example.test', 'billing');
-        $this->put(route('control.businesses.plan', $b), ['plan_name' => 'Pilot', 'status' => 'active', 'monthly_fee' => 499, 'ai_monthly_limit' => 300, 'staff_limit' => 3])->assertSessionHasNoErrors();
-        $this->assertSame(49900, $b->fresh()->subscription->monthly_fee_cents);
+        $this->put(route('control.businesses.plan', $b), ['plan_id' => Plan::byKey('starter')->id, 'billing_cycle' => 'monthly', 'status' => 'active', 'renews_on' => '2026-12-16'])->assertSessionHasNoErrors();
+        $sub = $b->fresh()->subscription;
+        $this->assertSame([29900, 500, 3, 'Starter'], [$sub->monthly_fee_cents, $sub->ai_monthly_limit, $sub->staff_limit, $sub->plan_name]);
+        $this->put(route('control.billing.plan', Plan::byKey('starter')), ['name' => 'Starter', 'price_monthly' => 1, 'price_yearly' => 1, 'staff_limit' => 1, 'ai_monthly_limit' => 1])->assertForbidden();
         $this->post(route('control.businesses.status', $b), ['to' => 'suspended', 'reason' => 'x'])->assertForbidden();
     }
 
@@ -437,5 +443,58 @@ class ControlTest extends TestCase
         $this->artisan('control:bootstrap', ['email' => 'attacker@example.test'])->assertSuccessful()->expectsOutputToContain('bootstrap is off');
         $this->assertSame($before, \App\Models\Control\Enrolment::count());
         $this->assertSame(1, Admin::count());
+    }
+
+    public function test_billing_queue_confirms_or_rejects_payments_and_edits_plans(): void
+    {
+        [$admin] = $this->enrol();
+        $b = $this->makeBusiness(['name' => 'Ganda Salon']);
+        $owner = $this->addMember($b, 'owner');
+        $make = function (string $ref) use ($b, $owner) {
+            $p = new PaymentSubmission(['plan_id' => Plan::byKey('starter')->id, 'billing_cycle' => 'monthly', 'amount_cents' => 29900, 'reference' => $ref,
+                'status' => 'pending', 'submitted_by' => $owner->id, 'proof_mime' => 'image/png', 'proof_data' => base64_encode('png-bytes')]);
+            $p->business_id = $b->id;
+            $p->save();
+
+            return $p;
+        };
+        $p1 = $make('GC-111');
+
+        $this->get(route('control.overview'))->assertOk()->assertSee('1 payment(s) to confirm');
+        $this->get(route('control.billing'))->assertOk()->assertSee('Ganda Salon')->assertSee('GC-111')->assertSee('₱299.00', false)
+            ->assertSee('aria-label="Control"', false);
+        $this->get(route('control.billing.proof', $p1))->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private');
+
+        // Confirming needs a fresh passkey tap.
+        ControlSession::whereNull('ended_at')->update(['stepped_up_at' => now()->subHour()]);
+        $this->post(route('control.billing.approve', $p1))->assertRedirect(route('control.step-up'));
+        $this->assertSame('pending', $p1->fresh()->status);
+        $this->stillHere();
+        $this->post(route('control.billing.approve', $p1))->assertSessionHasNoErrors();
+        $this->assertSame('approved', $p1->fresh()->status);
+        $this->assertSame($admin->id, $p1->fresh()->reviewed_by);
+        $this->assertSame('starter', $b->fresh()->subscription->plan->key);
+        $this->assertTrue(AuditEntry::where('action', 'billing.payment_approved')->exists());
+        $this->post(route('control.billing.approve', $p1))->assertSessionHasErrors('payment');
+
+        $p2 = $make('GC-222');
+        $this->post(route('control.billing.reject', $p2), ['reason' => 'x'])->assertSessionHasErrors('reason');
+        $this->post(route('control.billing.reject', $p2), ['reason' => 'No GCash payment with this reference'])->assertSessionHasNoErrors();
+        $this->assertSame(['rejected', 'No GCash payment with this reference'], [$p2->fresh()->status, $p2->fresh()->review_note]);
+
+        // How owners pay, and plan edits that reach every business on the plan.
+        $this->post(route('control.billing.settings'), ['gcash_number' => '0917 123 4567', 'gcash_name' => 'Lance A.', 'bank' => ''])->assertSessionHasNoErrors();
+        $this->assertSame('0917 123 4567', PlatformSetting::get('billing.pay')['gcash_number']);
+        $this->post(route('control.billing.settings'), ['gcash_number' => '<script>'])->assertSessionHasErrors('gcash_number');
+
+        $starter = Plan::byKey('starter');
+        $this->put(route('control.billing.plan', $starter), ['name' => 'Starter', 'tagline' => 'For growing shops', 'price_monthly' => 349, 'price_yearly' => 3490,
+            'staff_limit' => 4, 'ai_monthly_limit' => 600, 'module_limit' => '', 'features' => ['reports', 'gallery']])->assertSessionHasNoErrors();
+        $sub = $b->fresh()->subscription;
+        $this->assertSame([4, 600, 34900], [$sub->staff_limit, $sub->ai_monthly_limit, $sub->monthly_fee_cents]);
+        $this->assertFalse($b->fresh()->hasFeature('csv_import'));
+        $this->put(route('control.billing.plan', Plan::byKey('libre')), ['name' => 'Libre', 'price_monthly' => 10, 'price_yearly' => 0, 'staff_limit' => 0, 'ai_monthly_limit' => 100, 'module_limit' => 1])
+            ->assertSessionHasErrors('price_monthly');
+        $this->assertTrue(AuditEntry::where('action', 'billing.plan_changed')->exists());
     }
 }

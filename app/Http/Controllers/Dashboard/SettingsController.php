@@ -56,6 +56,10 @@ class SettingsController extends DashboardController
             'language' => 'nullable|in:'.implode(',', array_keys(\App\Http\Middleware\PageLanguage::LANGUAGES)),
         ]);
         $b = $this->business();
+        $defaults = [Appearance::resolveLayout(null), Appearance::resolvePalette(null)];
+        if (! $b->hasFeature('custom_look') && [$data['layout'], $data['palette']] !== $defaults) {
+            return back()->withErrors(['layout' => 'Your '.$b->plan()->name.' plan uses the Classic look. Preview any look here, and upgrade in Plan & billing to use it.'])->withInput();
+        }
         $old = ['layout' => $b->layout, 'palette' => $b->palette, 'language' => $b->setting('language')];
         $update = ['layout' => $data['layout'], 'palette' => $data['palette']];
         if (! empty($data['language'])) {
@@ -95,6 +99,10 @@ class SettingsController extends DashboardController
         $modules = array_values($data['modules'] ?? []);
         if (! $modules) {
             return back()->withErrors(['rule' => 'Enable at least one module.']);
+        }
+        $limit = $b->plan()->module_limit;
+        if ($limit !== null && count($modules) > $limit) {
+            return back()->withErrors(['rule' => 'Your '.$b->plan()->name.' plan includes '.$limit.' module'.($limit === 1 ? '' : 's').'. Choose '.($limit === 1 ? 'one' : $limit).', or upgrade in Plan & billing for all of them.'])->withInput();
         }
         $settings = array_merge($b->settings ?? [], collect($data)->except('modules')->all());
         $settings['fulfillment_methods'] = array_values($data['fulfillment_methods'] ?? ['pickup']) ?: ['pickup'];

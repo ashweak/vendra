@@ -70,7 +70,7 @@ await page.waitForLoadState('networkidle');
 for (const p of ['/app', '/app/conversations', '/app/appointments', '/app/orders', '/app/quotations', '/app/service-requests', '/app/customers',
     '/app/catalog', '/app/reports', '/app/team', '/app/account', '/app/activity', '/app/settings/profile', '/app/settings/appearance',
     '/app/settings/photos', '/app/settings/workflow', '/app/settings/hours', '/app/settings/knowledge', '/app/settings/unanswered',
-    '/app/settings/assistant', '/app/settings/data']) {
+    '/app/settings/assistant', '/app/settings/billing', '/app/settings/data']) {
     await check(page, p, `dashboard · ${p}`);
 }
 await page.goto(`${BASE}/app/conversations`);

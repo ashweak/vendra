@@ -48,7 +48,36 @@ class Business extends Model
 
     public function moduleEnabled(string $module): bool
     {
-        return in_array($module, $this->modules ?? [], true);
+        return in_array($module, $this->activeModules(), true);
+    }
+
+    /** The plan in force. A business with no subscription record (older data) keeps full access. */
+    public function plan(): Plan
+    {
+        return $this->subscription?->plan ?? once(fn () => Plan::byKey('pro'));
+    }
+
+    public function hasFeature(string $feature): bool
+    {
+        return $this->plan()->has($feature);
+    }
+
+    /**
+     * Modules switched on AND allowed by the plan. A plan with a module limit keeps the first ones the
+     * owner chose; the rest pause (nothing is deleted) and come back on upgrade.
+     */
+    public function activeModules(): array
+    {
+        $modules = array_values($this->modules ?? []);
+        $limit = $this->plan()->module_limit;
+
+        return $limit === null ? $modules : array_slice($modules, 0, $limit);
+    }
+
+    /** @return string[] modules the owner turned on that the plan is pausing */
+    public function pausedModules(): array
+    {
+        return array_values(array_diff($this->modules ?? [], $this->activeModules()));
     }
 
     public function isAcceptingSubmissions(): bool

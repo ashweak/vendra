@@ -22,7 +22,7 @@
     $minPrice = $items->min('price_cents');
     $openDays = $hours->filter(fn ($h) => ! $h->is_closed && $h->opens_at)->count();
     $steps = [__('Ask or pick what you need — chat or form.'), __('Review every detail, then confirm.'), __('We approve or follow up. Track it by email link.')];
-    $gallery = $business->photos()->get();
+    $gallery = $business->hasFeature('gallery') ? $business->photos()->get() : collect();
     $cover = $business->coverUrl();
 @endphp
 <div data-layout="{{ $layout }}">

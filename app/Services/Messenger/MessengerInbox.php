@@ -28,7 +28,8 @@ class MessengerInbox
         $handled = 0;
         foreach ((array) ($payload['entry'] ?? []) as $entry) {
             $business = Business::where('messenger_page_id', (string) ($entry['id'] ?? ''))->where('status', 'active')->first();
-            if (! $business || ! $business->messengerConnected()) {
+            // Messenger is a Pro feature: a business that moved off Pro stops receiving here (nothing is deleted).
+            if (! $business || ! $business->messengerConnected() || ! $business->hasFeature('messenger')) {
                 continue;
             }
             foreach ((array) ($entry['messaging'] ?? []) as $event) {
