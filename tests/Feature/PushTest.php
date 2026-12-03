@@ -98,7 +98,7 @@ class PushTest extends TestCase
         $b = $this->makeBusiness();
         $owner = $this->addMember($b, 'owner');
         $this->actingAs($owner)->postJson(route('dashboard.push.subscribe'), ['endpoint' => 'https://fcm.googleapis.com/fcm/send/x'])->assertNotFound();
-        $this->actingAs($owner)->get(route('dashboard.account'))->assertSee('Device alerts aren’t set up on this server yet', false);
+        $this->actingAs($owner)->get(route('dashboard.account'))->assertSee('Device alerts aren’t available yet', false);
         Notifier::staff($b, 'Hi', 'There');
         Http::assertNothingSent();
     }
