@@ -110,7 +110,7 @@ class AccessControlTest extends TestCase
         // Signing in later: the same six boxes on the code page.
         $this->flushSession();
         $this->actingAs($owner->fresh())->get(route('mfa.challenge'))->assertOk()->assertSee('aria-label="Digit 1 of 6"', false);
-        $this->actingAs($owner->fresh())->post(route('mfa.challenge'), ['digits' => str_split(Totp::code($secret))])->assertRedirect(route('dashboard.overview'));
+        $this->actingAs($owner->fresh())->post(route('mfa.challenge'), ['digits' => str_split(Totp::code($secret, time() - 60))])->assertRedirect(route('dashboard.overview'));
         $this->actingAs($owner)->get(route('dashboard.overview'))->assertOk();
 
         // Staff are not forced into MFA

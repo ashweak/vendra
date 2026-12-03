@@ -135,10 +135,11 @@ class AuthController extends Controller
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['code' => 'Too many attempts. Wait a minute and try again.']);
         }
-        if (! Totp::verify($request->user()->mfa_secret, $code)) {
+        // Same tolerance as setup (a minute either way), so a phone clock that passed setup also passes here.
+        if (! Totp::verify($request->user()->mfa_secret, $code, 2)) {
             RateLimiter::hit($key, 60);
 
-            return back()->withErrors(['code' => 'That code is not valid.']);
+            return back()->withErrors(['code' => 'That code didn’t match. Use the newest code from the Vendra entry you added last (delete older Vendra entries), and check that your phone’s time is set automatically.']);
         }
         RateLimiter::clear($key);
         $request->session()->put('mfa_passed', true);
