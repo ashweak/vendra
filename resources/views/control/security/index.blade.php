@@ -23,10 +23,12 @@
             @endforelse
         </ul>
         @unless ($admin->is_demo)
-            <div data-passkey data-mode="create" data-options="{{ route('control.security.passkeys.options') }}" data-submit="{{ route('control.security.passkeys.add') }}" class="mt-3 flex flex-col gap-2 sm:flex-row">
-                <label class="sr-only" for="pk-name">Name for the new passkey</label><input id="pk-name" data-passkey-name class="input" maxlength="80" placeholder="e.g. Security key">
-                <button type="button" data-passkey-start class="btn btn-secondary btn-sm shrink-0">Add a passkey</button>
-                <p data-passkey-error class="hidden text-sm text-red-700" role="alert"></p>
+            <div data-passkey data-mode="create" data-options="{{ route('control.security.passkeys.options') }}" data-submit="{{ route('control.security.passkeys.add') }}" class="mt-3">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label class="sr-only" for="pk-name">Name for the new passkey</label><input id="pk-name" data-passkey-name class="input min-w-0 flex-1" maxlength="80" placeholder="e.g. Windows Hello">
+                    <button type="button" data-passkey-start class="btn btn-secondary btn-sm shrink-0 whitespace-nowrap">Add a passkey</button>
+                </div>
+                <p data-passkey-error class="mt-2 hidden text-sm text-red-700" role="alert"></p>
             </div>
             <p class="hint">Keep at least two (for example your phone and a laptop or security key), so losing one never locks you out.</p>
             <div class="mt-4 flex items-center gap-3 border-t border-line pt-3">

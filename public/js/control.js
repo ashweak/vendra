@@ -67,7 +67,10 @@
                 const done = await post(box.dataset.submit, { credential, name: nameInput ? nameInput.value : null });
                 window.location.assign(done.redirect || window.location.href);
             } catch (e) {
-                showError(e && e.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. Try again.' : (e.message || 'Something went wrong.'));
+                const msg = e && e.name === 'InvalidStateError'
+                    ? 'This device already has one of your passkeys (it may be synced, e.g. by Google Password Manager). To add a separate one, choose another place to save it, such as Windows Hello or a security key.'
+                    : (e && e.name === 'NotAllowedError' ? 'The passkey request was cancelled or timed out. Try again.' : (e.message || 'Something went wrong.'));
+                showError(msg);
                 btn.disabled = false;
             }
         });
