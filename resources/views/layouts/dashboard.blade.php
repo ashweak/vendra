@@ -111,7 +111,11 @@
             @endunless
             @yield('content')
         </main>
-        <footer class="px-8 pb-6 text-xs text-ink-500">Vendra local build · fictional data only · not production-ready</footer>
+        @if (config('vendra.public_demo'))
+            <footer class="px-8 pb-6 text-xs text-ink-500">Vendra public demo · fictional data only</footer>
+        @elseif (app()->environment('local'))
+            <footer class="px-8 pb-6 text-xs text-ink-500">Vendra local build · fictional data only</footer>
+        @endif
     </div>
 </div>
 @endsection

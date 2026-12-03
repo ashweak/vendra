@@ -16,6 +16,11 @@
             <p class="mt-7 max-w-sm text-center font-display text-2xl font-bold leading-tight">The assistant prepares. <span class="mark">You confirm.</span></p>
         </div>
     </div>
-    <p class="text-center text-xs text-ink-500">{{ config('vendra.public_demo') ? 'Public demo · fictional data only' : 'Local development build · fictional data only' }}</p>
+    {{-- Only the demo and local builds say so; a real deployment shows nothing here. --}}
+    @if (config('vendra.public_demo'))
+        <p class="text-center text-xs text-ink-500">Public demo · fictional data only</p>
+    @elseif (app()->environment('local'))
+        <p class="text-center text-xs text-ink-500">Local development build · fictional data only</p>
+    @endif
 </div>
 @endsection
