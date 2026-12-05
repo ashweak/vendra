@@ -118,24 +118,50 @@ class MessengerTest extends TestCase
 
     public function test_owner_connects_a_page_and_the_token_is_encrypted(): void
     {
-        Http::fake(['graph.facebook.com/*/me*' => Http::sequence()->push(['id' => '1234567890', 'name' => 'Lumina Studio'])->push(['id' => '42', 'name' => 'Other Page'])]);
+        $tokenFor = fn ($r) => str_replace('Bearer ', '', $r->header('Authorization')[0] ?? '');
+        Http::fake(function ($r) use ($tokenFor) {
+            $t = $tokenFor($r);
+            if (str_contains($r->url(), '/subscribed_apps')) {
+                return $t === 'EAAG-real-looking-page-token-123' ? Http::response(['success' => true]) : Http::response(['error' => ['message' => '(#200) Requires pages_manage_metadata', 'code' => 200]], 403);
+            }
+
+            return match ($t) {
+                'EAAG-real-looking-page-token-123', 'EAAG-same-page-other-biz-000' => Http::response(['id' => '1234567890', 'name' => 'Lumina Studio', 'category' => 'Beauty salon']),
+                'EAAG-page-without-subscribe-999' => Http::response(['id' => '555555555', 'name' => 'Kislap', 'category' => 'Cleaning service']),
+                'EAAG-user-token-not-a-page-000' => Http::response(['error' => ['message' => '(#100) Tried accessing nonexisting field (category) on node type (User)', 'code' => 100]], 400),
+                default => Http::response(['error' => ['message' => 'Invalid OAuth access token.', 'code' => 190]], 400),
+            };
+        });
         $b = $this->makeBusiness();
         $owner = $this->addMember($b, 'owner');
         $this->actingAs($owner)->get(route('dashboard.settings.messenger'))->assertOk()->assertSee('Connect Messenger')
-            ->assertDontSee(route('webhooks.messenger'))->assertDontSee('For the administrator');
+            ->assertDontSee('id="page_id"', false)->assertDontSee(route('webhooks.messenger'))->assertDontSee('For the administrator');
 
-        $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['page_id' => '1234567890', 'token' => 'EAAG-real-looking-page-token-123'])
+        // A personal token and an invalid token each get their own explanation.
+        $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-user-token-not-a-page-000'])->assertSessionHasErrors(['token' => 'This is a personal (user) token, not a Page token. In Meta → Messenger API Settings → Generate access tokens, click “Generate” next to your Page and paste that token.']);
+        $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-expired-or-wrong-token-1'])->assertSessionHasErrors(['token' => 'Facebook says this token is invalid or expired. Click “Generate” next to your Page again and paste the whole token.']);
+        $this->assertFalse($b->fresh()->messengerConnected());
+
+        // The Page comes from the token; spaces from copying are removed; the Page is subscribed to messages.
+        $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => " EAAG-real-looking-\npage-token-123 "])
             ->assertSessionHasNoErrors()->assertSessionHas('status', 'Connected to Lumina Studio. New Messenger chats will appear in your inbox.');
+        $this->assertSame('1234567890', $b->fresh()->messenger_page_id);
         $this->assertTrue($b->fresh()->messengerConnected());
+        Http::assertSent(fn ($r) => str_contains($r->url(), '1234567890/subscribed_apps') && $r['subscribed_fields'] === 'messages');
         $stored = DB::table('businesses')->where('id', $b->id)->value('messenger_token');
         $this->assertStringNotContainsString('EAAG-real-looking-page-token-123', $stored);
         $this->assertArrayNotHasKey('messenger_token', $b->fresh()->toArray());
 
-        // A token for a different Page is refused.
+        // The same Page can't be connected to a second business.
         $other = $this->makeBusiness();
         $owner2 = $this->addMember($other, 'owner');
-        $this->actingAs($owner2)->post(route('dashboard.settings.messenger'), ['page_id' => '777777777', 'token' => 'EAAG-another-page-token-456'])->assertSessionHasErrors('token');
-        $this->actingAs($owner2)->post(route('dashboard.settings.messenger'), ['page_id' => '1234567890', 'token' => 'EAAG-another-page-token-456'])->assertSessionHasErrors('page_id');
+        $this->actingAs($owner2)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-same-page-other-biz-000'])->assertSessionHasErrors('token');
+        $this->assertFalse($other->fresh()->messengerConnected());
+
+        // Connected, but Facebook refused the automatic subscription: the owner is told the one manual step.
+        $this->actingAs($owner2)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-page-without-subscribe-999'])->assertSessionHasNoErrors();
+        $this->assertStringContainsString('Add subscriptions', session('status'));
+        $this->assertSame('555555555', $other->fresh()->messenger_page_id);
 
         $this->actingAs($owner)->post(route('dashboard.settings.messenger.disconnect'))->assertSessionHasNoErrors();
         $this->assertFalse($b->fresh()->messengerConnected());

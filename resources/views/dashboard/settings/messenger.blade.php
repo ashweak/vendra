@@ -14,19 +14,17 @@
     @elseif ($b->messengerConnected())
         <div class="card mt-5">
             <h2 class="h2">Connected</h2>
-            <p class="mt-2 text-sm text-ink-600">Page ID <strong>{{ $b->messenger_page_id }}</strong>. Facebook only allows replies within 24 hours of the customer’s last message; Vendra tells you if a reply couldn’t be delivered.</p>
+            <p class="mt-2 text-sm text-ink-600">Facebook Page ID <strong>{{ $b->messenger_page_id }}</strong>. Facebook only allows replies within 24 hours of the customer’s last message; Vendra tells you if a reply couldn’t be delivered.</p>
             <form method="POST" action="{{ route('dashboard.settings.messenger.disconnect') }}" class="mt-4">@csrf<button class="btn btn-secondary btn-sm" onclick="return confirm('Disconnect Messenger?')">Disconnect</button></form>
         </div>
     @else
         <ol class="card mt-5 list-decimal space-y-2 pl-9 text-sm text-ink-700">
-            <li>In Meta for Developers, open the platform’s app → Messenger → Settings and add your Page.</li>
-            <li>Generate a <strong>Page access token</strong> for the Page and copy it.</li>
-            <li>Find the <strong>Page ID</strong> (Page → About → Page transparency).</li>
-            <li>Paste both below. Vendra checks them with Facebook before saving; the token is stored encrypted.</li>
+            <li>In Meta for Developers, open the app → <strong>Messenger API Settings</strong> → <strong>Generate access tokens</strong>, and connect your Page.</li>
+            <li>Click <strong>Generate</strong> next to the Page and copy the token (it starts with “EAA”).</li>
+            <li>Paste it below. Vendra finds the Page from the token, checks it with Facebook and turns on message delivery. The token is stored encrypted.</li>
         </ol>
         <form method="POST" action="{{ route('dashboard.settings.messenger') }}" class="card mt-4 space-y-3">
             @csrf
-            <div><label class="label" for="page_id">Page ID</label><input id="page_id" name="page_id" class="input" inputmode="numeric" value="{{ old('page_id') }}" required><x-field-error name="page_id" /></div>
             <div><label class="label" for="token">Page access token</label><input id="token" name="token" type="password" class="input" autocomplete="off" required><x-field-error name="token" /></div>
             <button class="btn btn-primary">Connect Messenger</button>
         </form>

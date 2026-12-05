@@ -66,15 +66,40 @@ class MessengerClient
         };
     }
 
-    /** Checks a Page token: returns the Page's id and name, or null. */
-    public function page(string $token): ?array
+    /**
+     * Reads which Page a token belongs to: ['id' => ..., 'name' => ...], or a plain-language reason it can't be used.
+     * Asking for "category" (a Page-only field) tells a Page token apart from a personal (user) token.
+     */
+    public function page(string $token): array|string
     {
         try {
-            $res = Http::timeout(10)->withToken($token)->get($this->url('me'), ['fields' => 'id,name']);
+            $res = Http::timeout(10)->withToken($token)->get($this->url('me'), ['fields' => 'id,name,category']);
         } catch (\Throwable) {
-            return null;
+            return 'Facebook couldn’t be reached. Try again in a minute.';
+        }
+        if ($res->successful() && $res->json('id') && $res->json('category') !== null) {
+            return ['id' => (string) $res->json('id'), 'name' => (string) $res->json('name')];
+        }
+        $message = (string) $res->json('error.message');
+        if ($res->successful() || str_contains($message, 'nonexisting field (category)')) {
+            return 'This is a personal (user) token, not a Page token. In Meta → Messenger API Settings → Generate access tokens, click “Generate” next to your Page and paste that token.';
+        }
+        if ((int) $res->json('error.code') === 190) {
+            return 'Facebook says this token is invalid or expired. Click “Generate” next to your Page again and paste the whole token.';
         }
 
-        return $res->successful() && $res->json('id') ? ['id' => (string) $res->json('id'), 'name' => (string) $res->json('name')] : null;
+        return 'Facebook didn’t accept this token'.($message !== '' ? ' ('.Str::limit($message, 120).')' : '').'.';
+    }
+
+    /** Asks Facebook to send this Page's messages to Vendra's webhook. Returns null when done, or why not. */
+    public function subscribe(string $pageId, string $token): ?string
+    {
+        try {
+            $res = Http::timeout(10)->withToken($token)->asForm()->post($this->url($pageId.'/subscribed_apps'), ['subscribed_fields' => 'messages']);
+        } catch (\Throwable) {
+            return 'Facebook couldn’t be reached';
+        }
+
+        return $res->successful() && $res->json('success') ? null : (string) ($res->json('error.message') ?: 'HTTP '.$res->status());
     }
 }

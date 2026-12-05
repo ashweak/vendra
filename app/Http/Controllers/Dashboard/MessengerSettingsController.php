@@ -21,22 +21,27 @@ class MessengerSettingsController extends DashboardController
     {
         $this->authorizeAbility('settings.manage');
         abort_unless(MessengerClient::enabled(), 404);
-        $data = $request->validate([
-            'page_id' => 'required|string|regex:/^\d{5,30}$/',
-            'token' => 'required|string|min:20|max:1000',
-        ], ['page_id.regex' => 'The Page ID is the number shown in your Page’s About → Page transparency (digits only).']);
+        $data = $request->validate(['token' => 'required|string|min:20|max:1000']);
+        $token = preg_replace('/\s+/', '', $data['token']); // pasted tokens often pick up spaces or line breaks
         $b = $this->business();
-        if (\App\Models\Business::where('messenger_page_id', $data['page_id'])->where('id', '!=', $b->id)->exists()) {
-            throw ValidationException::withMessages(['page_id' => 'That Page is already connected to another business.']);
+        // The Page comes from the token itself, so there's no Page ID to look up or mistype.
+        $page = $client->page($token);
+        if (is_string($page)) {
+            throw ValidationException::withMessages(['token' => $page]);
         }
-        $page = $client->page($data['token']);
-        if (! $page || $page['id'] !== $data['page_id']) {
-            throw ValidationException::withMessages(['token' => 'Facebook didn’t accept this token for that Page. Generate a Page access token for the same Page and try again.']);
+        if (\App\Models\Business::where('messenger_page_id', $page['id'])->where('id', '!=', $b->id)->exists()) {
+            throw ValidationException::withMessages(['token' => 'The Page “'.$page['name'].'” is already connected to another business.']);
         }
-        $b->forceFill(['messenger_page_id' => $data['page_id'], 'messenger_token' => $data['token']])->save();
-        AuditLogger::log($b->id, 'messenger.connected', $b, ['page_id' => $data['page_id'], 'page_name' => $page['name']]);
+        $b->forceFill(['messenger_page_id' => $page['id'], 'messenger_token' => $token])->save();
+        $problem = $client->subscribe($page['id'], $token);
+        AuditLogger::log($b->id, 'messenger.connected', $b, ['page_id' => $page['id'], 'page_name' => $page['name'], 'subscribed' => $problem === null]);
 
-        return back()->with('status', 'Connected to '.$page['name'].'. New Messenger chats will appear in your inbox.');
+        $status = 'Connected to '.$page['name'].'. New Messenger chats will appear in your inbox.';
+        if ($problem !== null) {
+            $status = 'Connected to '.$page['name'].', but Facebook didn’t turn on message delivery automatically. In Meta → Messenger API Settings, click “Add subscriptions” next to the Page and tick “messages”.';
+        }
+
+        return back()->with('status', $status);
     }
 
     public function disconnect()
