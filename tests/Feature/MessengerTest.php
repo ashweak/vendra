@@ -122,13 +122,21 @@ class MessengerTest extends TestCase
         Http::fake(function ($r) use ($tokenFor) {
             $t = $tokenFor($r);
             if (str_contains($r->url(), '/subscribed_apps')) {
-                return $t === 'EAAG-real-looking-page-token-123' ? Http::response(['success' => true]) : Http::response(['error' => ['message' => '(#200) Requires pages_manage_metadata', 'code' => 200]], 403);
+                return match ($t) {
+                    'EAAG-real-looking-page-token-123' => Http::response(['success' => true]),
+                    'EAAG-user-token-not-a-page-000' => Http::response(['error' => ['message' => '(#210) A page access token is required to request this resource.', 'code' => 210]], 400),
+                    default => Http::response(['error' => ['message' => '(#200) Requires pages_manage_metadata', 'code' => 200]], 403),
+                };
             }
+            // Like real Messenger-settings tokens: "id" works, other Page fields may not.
+            $wantsName = str_contains(urldecode($r->url()), 'fields=name');
 
             return match ($t) {
-                'EAAG-real-looking-page-token-123', 'EAAG-same-page-other-biz-000' => Http::response(['id' => '1234567890', 'name' => 'Lumina Studio', 'category' => 'Beauty salon']),
-                'EAAG-page-without-subscribe-999' => Http::response(['id' => '555555555', 'name' => 'Kislap', 'category' => 'Cleaning service']),
-                'EAAG-user-token-not-a-page-000' => Http::response(['error' => ['message' => '(#100) Tried accessing nonexisting field (category) on node type (User)', 'code' => 100]], 400),
+                'EAAG-real-looking-page-token-123', 'EAAG-same-page-other-biz-000' => Http::response($wantsName ? ['name' => 'Lumina Studio', 'id' => '1234567890'] : ['id' => '1234567890']),
+                'EAAG-page-without-subscribe-999' => $wantsName
+                    ? Http::response(['error' => ['message' => '(#100) Object does not exist, cannot be loaded due to missing permission or reviewable feature', 'code' => 100]], 400)
+                    : Http::response(['id' => '555555555']),
+                'EAAG-user-token-not-a-page-000' => Http::response(['id' => '99999', 'name' => 'Juan Dela Cruz']),
                 default => Http::response(['error' => ['message' => 'Invalid OAuth access token.', 'code' => 190]], 400),
             };
         });
@@ -140,7 +148,7 @@ class MessengerTest extends TestCase
         // A personal token and an invalid token each get their own explanation.
         $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-user-token-not-a-page-000'])->assertSessionHasErrors(['token' => 'This is a personal (user) token, not a Page token. In Meta → Messenger API Settings → Generate access tokens, click “Generate” next to your Page and paste that token.']);
         $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-expired-or-wrong-token-1'])->assertSessionHasErrors(['token' => 'Facebook says this token is invalid or expired. Click “Generate” next to your Page again and paste the whole token.']);
-        $this->assertFalse($b->fresh()->messengerConnected());
+        $this->assertFalse($b->fresh()->messengerConnected(), 'a personal token is never saved');
 
         // The Page comes from the token; spaces from copying are removed; the Page is subscribed to messages.
         $this->actingAs($owner)->post(route('dashboard.settings.messenger'), ['token' => " EAAG-real-looking-\npage-token-123 "])
@@ -161,6 +169,7 @@ class MessengerTest extends TestCase
         // Connected, but Facebook refused the automatic subscription: the owner is told the one manual step.
         $this->actingAs($owner2)->post(route('dashboard.settings.messenger'), ['token' => 'EAAG-page-without-subscribe-999'])->assertSessionHasNoErrors();
         $this->assertStringContainsString('Add subscriptions', session('status'));
+        $this->assertStringContainsString('your Facebook Page', session('status'));
         $this->assertSame('555555555', $other->fresh()->messenger_page_id);
 
         $this->actingAs($owner)->post(route('dashboard.settings.messenger.disconnect'))->assertSessionHasNoErrors();

@@ -67,31 +67,38 @@ class MessengerClient
     }
 
     /**
-     * Reads which Page a token belongs to: ['id' => ..., 'name' => ...], or a plain-language reason it can't be used.
-     * Asking for "category" (a Page-only field) tells a Page token apart from a personal (user) token.
+     * Reads which Page (or person) a token belongs to: ['id' => ..., 'name' => ...], or a plain-language reason it
+     * can't be used. Only "id" is requested first: Page tokens made in the Messenger settings often can't read other
+     * Page fields until the app has more permissions, and Facebook then answers "(#100) Object does not exist".
      */
     public function page(string $token): array|string
     {
         try {
-            $res = Http::timeout(10)->withToken($token)->get($this->url('me'), ['fields' => 'id,name,category']);
+            $res = Http::timeout(10)->withToken($token)->get($this->url('me'), ['fields' => 'id']);
         } catch (\Throwable) {
             return 'Facebook couldn’t be reached. Try again in a minute.';
         }
-        if ($res->successful() && $res->json('id') && $res->json('category') !== null) {
-            return ['id' => (string) $res->json('id'), 'name' => (string) $res->json('name')];
+        if (! $res->successful() || ! $res->json('id')) {
+            if ((int) $res->json('error.code') === 190) {
+                return 'Facebook says this token is invalid or expired. Click “Generate” next to your Page again and paste the whole token.';
+            }
+            $message = (string) $res->json('error.message');
+
+            return 'Facebook didn’t accept this token'.($message !== '' ? ' ('.Str::limit($message, 120).')' : '').'.';
         }
-        $message = (string) $res->json('error.message');
-        if ($res->successful() || str_contains($message, 'nonexisting field (category)')) {
-            return 'This is a personal (user) token, not a Page token. In Meta → Messenger API Settings → Generate access tokens, click “Generate” next to your Page and paste that token.';
-        }
-        if ((int) $res->json('error.code') === 190) {
-            return 'Facebook says this token is invalid or expired. Click “Generate” next to your Page again and paste the whole token.';
+        $name = null;
+        try {
+            $name = Http::timeout(10)->withToken($token)->get($this->url('me'), ['fields' => 'name'])->json('name');
+        } catch (\Throwable) {
         }
 
-        return 'Facebook didn’t accept this token'.($message !== '' ? ' ('.Str::limit($message, 120).')' : '').'.';
+        return ['id' => (string) $res->json('id'), 'name' => is_string($name) && $name !== '' ? $name : 'your Facebook Page'];
     }
 
-    /** Asks Facebook to send this Page's messages to Vendra's webhook. Returns null when done, or why not. */
+    /**
+     * Asks Facebook to send this Page's messages to Vendra's webhook.
+     * Returns null when done, 'not_page' for a personal (user) token, or Facebook's reason.
+     */
     public function subscribe(string $pageId, string $token): ?string
     {
         try {
@@ -99,7 +106,14 @@ class MessengerClient
         } catch (\Throwable) {
             return 'Facebook couldn’t be reached';
         }
+        if ($res->successful() && $res->json('success')) {
+            return null;
+        }
+        $message = (string) $res->json('error.message');
+        if ((int) $res->json('error.code') === 210 || stripos($message, 'page access token') !== false || stripos($message, 'node type (User)') !== false) {
+            return 'not_page';
+        }
 
-        return $res->successful() && $res->json('success') ? null : (string) ($res->json('error.message') ?: 'HTTP '.$res->status());
+        return $message !== '' ? $message : 'HTTP '.$res->status();
     }
 }

@@ -32,8 +32,11 @@ class MessengerSettingsController extends DashboardController
         if (\App\Models\Business::where('messenger_page_id', $page['id'])->where('id', '!=', $b->id)->exists()) {
             throw ValidationException::withMessages(['token' => 'The Page “'.$page['name'].'” is already connected to another business.']);
         }
-        $b->forceFill(['messenger_page_id' => $page['id'], 'messenger_token' => $token])->save();
         $problem = $client->subscribe($page['id'], $token);
+        if ($problem === 'not_page') {
+            throw ValidationException::withMessages(['token' => 'This is a personal (user) token, not a Page token. In Meta → Messenger API Settings → Generate access tokens, click “Generate” next to your Page and paste that token.']);
+        }
+        $b->forceFill(['messenger_page_id' => $page['id'], 'messenger_token' => $token])->save();
         AuditLogger::log($b->id, 'messenger.connected', $b, ['page_id' => $page['id'], 'page_name' => $page['name'], 'subscribed' => $problem === null]);
 
         $status = 'Connected to '.$page['name'].'. New Messenger chats will appear in your inbox.';
