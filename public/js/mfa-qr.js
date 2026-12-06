@@ -19,7 +19,9 @@
         bg.setAttribute('width', size); bg.setAttribute('height', size); bg.setAttribute('fill', '#ffffff');
         var path = document.createElementNS(ns, 'path');
         path.setAttribute('d', d); path.setAttribute('fill', '#171612');
-        svg.appendChild(bg); svg.appendChild(path);
+        var title = document.createElementNS(ns, 'title');
+        title.textContent = 'Scan with your authenticator app';
+        svg.appendChild(title); svg.appendChild(bg); svg.appendChild(path);
         box.replaceChildren(svg);
         box.removeAttribute('aria-busy');
     }
