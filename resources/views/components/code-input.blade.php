@@ -13,7 +13,7 @@
                        'border-red-500' => $bad, 'border-line focus:border-ink-900' => ! $bad])>
         @endfor
     </div>
-    <p class="hint mt-2" data-code-hint>You can paste the whole code into the first box.</p>
+    <p class="hint mt-2" data-code-hint aria-live="polite">You can paste the whole code into the first box.</p>
 </fieldset>
 @once
     @push('scripts')<script src="{{ asset('js/code-input.js') }}?v={{ @filemtime(public_path('js/code-input.js')) }}" defer></script>@endpush
