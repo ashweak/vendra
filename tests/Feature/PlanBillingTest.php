@@ -39,6 +39,26 @@ class PlanBillingTest extends TestCase
         $this->assertTrue(Plan::byKey('pro')->has('messenger'));
     }
 
+    public function test_yearly_prices_give_two_months_free_and_limits_grow_with_the_plan(): void
+    {
+        $plans = Plan::orderBy('sort')->get();
+        foreach ($plans->reject->isFree() as $p) {
+            $this->assertSame($p->price_monthly_cents * 10, $p->price_yearly_cents, "{$p->name}: yearly is 10 months");
+            $this->assertSame($p->price_yearly_cents, $p->price('yearly'));
+            $this->assertSame($p->price_monthly_cents, $p->price('monthly'));
+        }
+        // Each plan allows at least as much as the one before it.
+        foreach ($plans->values() as $i => $p) {
+            if ($i === 0) {
+                continue;
+            }
+            $prev = $plans->values()[$i - 1];
+            $this->assertGreaterThanOrEqual($prev->staff_limit, $p->staff_limit);
+            $this->assertGreaterThanOrEqual($prev->ai_monthly_limit, $p->ai_monthly_limit);
+            $this->assertEmpty(array_diff($prev->features ?? [], $p->features ?? []), "{$p->name} keeps every feature of {$prev->name}");
+        }
+    }
+
     public function test_libre_locks_paid_features_and_keeps_one_module(): void
     {
         $b = $this->makeBusiness();
