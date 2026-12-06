@@ -169,9 +169,9 @@ Run the image yourself: `docker build -t vendra . && docker run -p 8080:10000 -e
 |---|---|---|
 | **Keep uploads across restarts** (Render's disk is wiped on every deploy/restart) | Create two [Cloudflare R2](https://developers.cloudflare.com/r2/) buckets (free tier: 10 GB): one with *Public access* on (pictures), one private (customer attachments). Create an R2 API token with read/write on both. | `VENDRA_MEDIA_DISK=r2`, `VENDRA_FILES_DISK=r2_private`, `R2_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_URL` (the bucket's `https://pub-….r2.dev` or custom domain) |
 | **Spam check on forms** | Add a Turnstile widget in Cloudflare for your Render domain. | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
-| **Facebook Messenger** | Create a Meta app (Messenger product). Set the webhook callback to `https://<your-site>/webhooks/messenger` with your verify token and subscribe to `messages`. Each business then pastes its Page ID and Page access token in *Settings → Messenger*. | `FB_APP_SECRET`, `FB_VERIFY_TOKEN` |
+| **Facebook Messenger** | Create a Meta app (Business type, *Engage with customers on Messenger* use case). Set the webhook callback to the URL shown in *Vendra Control → System* with your verify token and subscribe to `messages`. Each business then pastes only its Page access token in *Settings → Messenger*; Vendra reads the Page from the token and subscribes it automatically. Without App Review this works only for Pages whose admins have a role on the app. | `FB_APP_SECRET`, `FB_VERIFY_TOKEN` |
 | **Device alerts** | Run `php artisan vendra:vapid` once and copy the three lines. | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |
-| **Real emails** (reminders, tracking links) | Any SMTP service with a free tier. Without it, emails are only written to the log. | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` |
+| **Real emails** (verification links, reminders, alerts) | Brevo's free plan (300/day) over HTTPS, which works on hosts that block mail ports such as Render's free plan; verify a sender, create an API key with *Transactional email* access, then use *Vendra Control → System → Send a test email*. Any SMTP service also works where mail ports are open. Without either, emails are only written to the log. | `MAIL_MAILER=brevo`, `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` (or `MAIL_MAILER=smtp` with `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`) |
 
 A **Keep demo awake** GitHub Action opens the demo every 10 minutes so it doesn't sleep (set the repository
 variable `DEMO_URL` if your Render address differs; delete the workflow to let it sleep).
@@ -188,8 +188,9 @@ variable `DEMO_URL` if your Render address differs; delete the workflow to let i
 Keep backups off the server with `VENDRA_BACKUP_DISK=r2_private`, and keep the key (or `APP_KEY`) in a password
 manager: without it a backup can't be opened. `VENDRA_BACKUPS_KEEP` (default 14) sets how many are kept.
 
-The database is SQLite inside the container, so a real (non-demo) deployment also needs a hosted MySQL database
-(`DB_CONNECTION=mysql` and the `DB_*` variables).
+The demo's database is SQLite inside the container and is reset, so a real deployment needs a hosted database:
+PostgreSQL (for example Neon's free tier: `DB_CONNECTION=pgsql` and `DB_URL`) or MySQL (`DB_CONNECTION=mysql` and
+the `DB_*` variables). CI runs the full test suite on PostgreSQL 17 as well as SQLite.
 
 ## Run it locally (WSL Ubuntu)
 
