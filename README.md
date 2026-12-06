@@ -58,6 +58,10 @@ from the real app in GitHub Actions on every change to the script.
 - **Facebook Messenger**: connect a Page (*Settings → Messenger*) and its chats arrive in the same inbox, with the
   same auto-assistant, drafts (sent as a *Review & confirm* button), handoff and staff replies sent back to
   Messenger. Webhooks are verified with the app secret; Page tokens are stored encrypted.
+- **Plans**: Libre (free: owner only, 100 auto-replies, 1 module), Starter (₱299/month) and Pro (₱699/month),
+  yearly = 2 months free, and a 30-day Pro trial. Owners pay by GCash or bank and send the reference in
+  *Settings → Plan & billing*; Vendra Control confirms it. A reminder 7 days before, 7 days' grace, then Libre:
+  paid features pause, nothing is deleted.
 - **Morning summary** for owners at 7:00 AM: today's bookings, approvals, orders to prepare, low stock and
   unanswered questions (skipped on quiet days; can be turned off).
 - **Catalog import** from a CSV (Excel / Google Sheets): every row is checked first and nothing is imported until all
