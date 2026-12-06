@@ -23,4 +23,15 @@ class TotpTest extends TestCase
         $this->assertFalse(Totp::verify($secret, Totp::code($secret, $now - 120), 1, $now));
         $this->assertFalse(Totp::verify($secret, 'abc', 1, $now));
     }
+
+    public function test_a_wider_window_tolerates_a_phone_clock_a_minute_off(): void
+    {
+        // Setup and sign-in use a window of 2 (a minute either way); 90 seconds off is still refused.
+        $secret = Totp::generateSecret();
+        $now = 1_800_000_000;
+        $this->assertTrue(Totp::verify($secret, Totp::code($secret, $now - 60), 2, $now));
+        $this->assertTrue(Totp::verify($secret, Totp::code($secret, $now + 60), 2, $now));
+        $this->assertFalse(Totp::verify($secret, Totp::code($secret, $now - 60), 1, $now));
+        $this->assertFalse(Totp::verify($secret, Totp::code($secret, $now - 120), 2, $now));
+    }
 }
