@@ -110,8 +110,9 @@ its own session cookie and stricter security headers (no inline scripts, no fram
 - **Passkeys only.** No passwords or SMS codes. Every sign-in needs a fingerprint, face or device PIN on a
   device you hold, and look-alike sites can't use your passkey. Risky actions need a fresh tap (5 minutes).
 - **Sections** (bottom navigation): Overview, Businesses (plans, verified fee payments, notes, suspend),
-  Users (lock, sign out everywhere, reset two-step sign-in), Support (only under an owner's grant),
-  System (health checks, jobs, backups), Security (passkeys, sessions, waiting changes, probes, admins).
+  Billing (payments to confirm, how owners pay, plan prices and limits), Users (lock, sign out everywhere,
+  reset two-step sign-in), Support (only under an owner's grant), System (health checks, a test email,
+  Messenger webhook, jobs, backups), Security (passkeys, sessions, waiting changes, probes, admins).
 - **Roles:** Super admin, Support, Billing, Auditor (read-only).
 - **Delays:** suspending a business waits 15 minutes; adding, removing or changing admins waits 24 hours.
   Each is emailed as an alert and can be cancelled meanwhile.
