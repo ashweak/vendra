@@ -210,4 +210,12 @@ class PlanBillingTest extends TestCase
         $this->travel(1)->minutes();
         $this->assertSame(1, Billing::run()['reminded']);
     }
+
+    public function test_locked_features_answer_json_requests_with_402(): void
+    {
+        $b = $this->makeBusiness();
+        $owner = $this->addMember($b, 'owner');
+        $this->onPlan($b, 'libre');
+        $this->actingAs($owner)->getJson(route('dashboard.reports'))->assertStatus(402)->assertJsonStructure(['message']);
+    }
 }
