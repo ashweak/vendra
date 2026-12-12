@@ -36,6 +36,21 @@ class MailDeliveryTest extends TestCase
         });
     }
 
+    public function test_cc_reply_to_and_attachments_reach_brevo(): void
+    {
+        $this->useBrevo();
+        Http::fake([BrevoTransport::ENDPOINT => Http::response(['messageId' => 'x'], 201)]);
+
+        Mail::raw('See attached', function ($m) {
+            $m->to('ana@example.test')->cc('ben@example.test')->replyTo('shop@example.test', 'Shop')
+                ->subject('Receipt')->attachData('hello,world', 'receipt.csv', ['mime' => 'text/csv']);
+        });
+
+        Http::assertSent(fn (Request $r) => $r['cc'] === [['email' => 'ben@example.test']]
+            && $r['replyTo'] === ['email' => 'shop@example.test', 'name' => 'Shop']
+            && $r['attachment'] === [['name' => 'receipt.csv', 'content' => base64_encode('hello,world')]]);
+    }
+
     public function test_verification_email_goes_out_and_failures_are_explained(): void
     {
         $this->useBrevo();
