@@ -184,4 +184,15 @@ class PlanBillingTest extends TestCase
         $staff = $this->addMember($b, 'staff');
         $this->actingAs($staff)->get(route('dashboard.settings.billing'))->assertForbidden();
     }
+
+    public function test_payment_history_includes_payments_recorded_by_vendra(): void
+    {
+        $b = $this->makeBusiness();
+        $owner = $this->addMember($b, 'owner');
+        $sub = $this->onPlan($b, 'starter');
+        $sub->payments()->create(['amount_cents' => 299000, 'reference' => 'BANK-REC-777', 'verified_at' => now()]);
+
+        $this->actingAs($owner)->get(route('dashboard.settings.billing'))->assertOk()
+            ->assertSee('BANK-REC-777')->assertSee('₱2,990.00', false)->assertDontSee('No payments yet.');
+    }
 }

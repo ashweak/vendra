@@ -30,7 +30,11 @@ class BillingController extends DashboardController
             'paused' => $b->pausedModules(),
             'pay' => PlatformSetting::get('billing.pay', []),
             'hasQr' => PlatformSetting::find('billing.qr') !== null,
-            'submissions' => PaymentSubmission::with('plan')->where('business_id', $b->id)->latest()->limit(10)->get(),
+            'submissions' => $submissions = PaymentSubmission::with('plan')->where('business_id', $b->id)->latest()->limit(10)->get(),
+            // Payments Vendra recorded directly (not sent through this page), so the history is complete.
+            'recorded' => $b->subscription
+                ? $b->subscription->payments()->whereNotIn('reference', PaymentSubmission::where('business_id', $b->id)->pluck('reference'))->latest()->limit(10)->get()
+                : collect(),
             'pending' => PaymentSubmission::where('business_id', $b->id)->where('status', 'pending')->exists(),
         ]);
     }

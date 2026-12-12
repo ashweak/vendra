@@ -103,6 +103,13 @@
     <section class="card text-sm">
         <h2 class="h2">Payment history</h2>
         <ul class="mt-3 divide-y divide-line">
+            @foreach ($recorded as $r)
+                <li class="py-2">
+                    <p class="font-medium">Payment · {{ peso($r->amount_cents) }}</p>
+                    <p class="text-xs text-ink-500">Ref {{ $r->reference }} · {{ local_time($r->verified_at ?? $r->created_at, $tz) }}</p>
+                    <x-status value="confirmed" />
+                </li>
+            @endforeach
             @forelse ($submissions as $s)
                 <li class="py-2">
                     <p class="font-medium">{{ $s->plan?->name }} · {{ $s->billing_cycle }} · {{ peso($s->amount_cents) }}</p>
@@ -111,7 +118,7 @@
                     @if ($s->status === 'rejected' && $s->review_note)<p class="mt-1 text-xs text-red-800">{{ $s->review_note }}</p>@endif
                 </li>
             @empty
-                <li class="py-2 text-ink-500">No payments yet.</li>
+                @if ($recorded->isEmpty())<li class="py-2 text-ink-500">No payments yet.</li>@endif
             @endforelse
         </ul>
         @if (! $plan->isFree())
