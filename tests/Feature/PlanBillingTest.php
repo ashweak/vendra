@@ -195,4 +195,19 @@ class PlanBillingTest extends TestCase
         $this->actingAs($owner)->get(route('dashboard.settings.billing'))->assertOk()
             ->assertSee('BANK-REC-777')->assertSee('₱2,990.00', false)->assertDontSee('No payments yet.');
     }
+
+    public function test_the_automatic_check_runs_at_most_every_three_hours(): void
+    {
+        $b = $this->makeBusiness();
+        $this->addMember($b, 'owner');
+        $this->onPlan($b, 'pro', 'active', ['renews_on' => now()->addDays(3)->toDateString()]);
+        \Illuminate\Support\Facades\Cache::forget('vendra.billing.tick');
+
+        $this->assertSame(1, Billing::run()['reminded']);
+        $this->onPlan($this->makeBusiness(), 'pro', 'active', ['renews_on' => now()->addDays(2)->toDateString()]);
+        $this->assertSame(0, Billing::run()['reminded'], 'throttled: the second business waits for the next run');
+        $this->travel(3)->hours();
+        $this->travel(1)->minutes();
+        $this->assertSame(1, Billing::run()['reminded']);
+    }
 }
