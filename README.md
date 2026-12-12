@@ -172,6 +172,9 @@ Run the image yourself: `docker build -t vendra . && docker run -p 8080:10000 -e
 
 ### Optional free add-ons (add the variables on Render → *Environment*)
 
+Step-by-step guides: [email](docs/EMAIL.md), [Facebook Messenger](docs/MESSENGER.md) and the
+[billing runbook](docs/BILLING.md) for confirming plan payments.
+
 | Feature | What to do | Variables |
 |---|---|---|
 | **Keep uploads across restarts** (Render's disk is wiped on every deploy/restart) | Create two [Cloudflare R2](https://developers.cloudflare.com/r2/) buckets (free tier: 10 GB): one with *Public access* on (pictures), one private (customer attachments). Create an R2 API token with read/write on both. | `VENDRA_MEDIA_DISK=r2`, `VENDRA_FILES_DISK=r2_private`, `R2_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_URL` (the bucket's `https://pub-….r2.dev` or custom domain) |
