@@ -73,7 +73,8 @@ class PlanBillingTest extends TestCase
         $this->actingAs($owner)->get(route('dashboard.reports'))->assertRedirect(route('dashboard.settings.billing'));
         $this->actingAs($owner)->get(route('dashboard.catalog.import'))->assertRedirect(route('dashboard.settings.billing'));
         $this->actingAs($owner)->put(route('dashboard.settings.appearance'), ['layout' => 'brochure', 'palette' => 'ocean'])->assertSessionHasErrors('layout');
-        $this->actingAs($owner)->get(route('dashboard.settings.appearance'))->assertOk()->assertSee('See plans');
+        $this->actingAs($owner)->get(route('dashboard.settings.appearance'))->assertOk()->assertSee('See plans')
+            ->assertSee('— included in Starter and Pro. You', false);
         $this->get(route('public.home', $b->slug))->assertOk()->assertSee('Made with Vendra');
 
         // Owner only: no team members on Libre.
