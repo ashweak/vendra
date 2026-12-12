@@ -25,6 +25,20 @@
         box.replaceChildren(svg);
         box.removeAttribute('aria-busy');
     }
-    function init() { document.querySelectorAll('[data-otpauth]').forEach(draw); }
+    // "Copy key" for typing the key into the app by hand (shown only where copying is possible).
+    function copyButton(btn) {
+        if (!navigator.clipboard) return;
+        btn.hidden = false;
+        btn.addEventListener('click', function () {
+            navigator.clipboard.writeText(btn.getAttribute('data-copy-key')).then(function () {
+                btn.textContent = 'Copied';
+                setTimeout(function () { btn.textContent = 'Copy key'; }, 2000);
+            }, function () { btn.textContent = 'Select the key to copy it'; });
+        });
+    }
+    function init() {
+        document.querySelectorAll('[data-otpauth]').forEach(draw);
+        document.querySelectorAll('[data-copy-key]').forEach(copyButton);
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

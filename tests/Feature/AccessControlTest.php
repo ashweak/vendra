@@ -90,7 +90,7 @@ class AccessControlTest extends TestCase
         $this->actingAs($owner)->get(route('dashboard.overview'))->assertRedirect(route('mfa.setup'));
 
         $this->actingAs($owner)->get(route('mfa.setup'))->assertOk()->assertSee('data-otpauth="otpauth://totp/', false)
-            ->assertSee('aria-label="Digit 6 of 6"', false)->assertSee('js/qrcode.js', false);
+            ->assertSee('aria-label="Digit 6 of 6"', false)->assertSee('js/qrcode.js', false)->assertSee('data-copy-key=', false);
         $secret = $owner->fresh()->mfa_pending_secret;
         $this->assertNotEmpty($secret);
         // The same key on every visit until it's confirmed (it doesn't change if the page is reloaded or opened elsewhere).

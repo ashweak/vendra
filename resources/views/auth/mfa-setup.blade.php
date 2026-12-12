@@ -25,7 +25,8 @@
     <ol class="mt-2 list-decimal space-y-1.5 pl-5">
         <li>In your app, choose <strong>Enter a setup key</strong>.</li>
         <li>Account: <span class="font-mono break-all">{{ auth()->user()->email }}</span>, type <strong>Time-based</strong>.</li>
-        <li>Key: <span class="font-mono break-all rounded bg-ink-100 px-1.5 py-0.5 select-all">{{ trim(chunk_split($secret, 4, ' ')) }}</span></li>
+        <li>Key: <span class="font-mono break-all rounded bg-ink-100 px-1.5 py-0.5 select-all">{{ trim(chunk_split($secret, 4, ' ')) }}</span>
+            <button type="button" class="link ml-1 text-xs" data-copy-key="{{ $secret }}" hidden>Copy key</button></li>
     </ol>
 </details>
 
