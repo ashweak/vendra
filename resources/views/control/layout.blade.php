@@ -1,6 +1,8 @@
 {{-- Vendra Control app shell: slim top bar, content, and the navigation bar fixed at the bottom of the screen. --}}
 @php
     $me = \App\Control\ControlContext::admin();
+    // Payments waiting for confirmation, shown as a number on the Billing button.
+    $waitingPayments = $me?->can('billing.manage') ? \App\Models\PaymentSubmission::where('status', 'pending')->count() : 0;
     $nav = [
         ['Overview', 'control.overview', 'home', ['control.overview']],
         ['Businesses', 'control.businesses', 'store', ['control.businesses*']],
@@ -54,7 +56,11 @@
                @class(['flex-col items-center justify-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] font-medium sm:px-4',
                    'flex' => $i < 3, 'hidden md:flex' => $i >= 3,
                    'bg-sun-soft text-ink-900 font-semibold' => $on, 'text-ink-600 hover:bg-tile hover:text-ink-900' => ! $on])>
-                <x-icon :name="$icon" class="h-5 w-5" /><span>{{ $label }}</span>
+                <span class="relative"><x-icon :name="$icon" class="h-5 w-5" />
+                    @if ($route === 'control.billing' && $waitingPayments > 0)
+                        <span class="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-semibold text-white" aria-hidden="true">{{ $waitingPayments > 9 ? '9+' : $waitingPayments }}</span>
+                    @endif
+                </span><span>{{ $label }}@if ($route === 'control.billing' && $waitingPayments > 0)<span class="sr-only"> ({{ $waitingPayments }} to confirm)</span>@endif</span>
             </a>
         @endforeach
         <a href="{{ route('control.more') }}" @if ($moreActive) aria-current="page" @endif

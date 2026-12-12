@@ -460,7 +460,7 @@ class ControlTest extends TestCase
         };
         $p1 = $make('GC-111');
 
-        $this->get(route('control.overview'))->assertOk()->assertSee('1 payment(s) to confirm');
+        $this->get(route('control.overview'))->assertOk()->assertSee('1 payment(s) to confirm')->assertSee('(1 to confirm)');
         $this->get(route('control.billing'))->assertOk()->assertSee('Ganda Salon')->assertSee('GC-111')->assertSee('₱299.00', false)
             ->assertSee('aria-label="Control"', false);
         $this->get(route('control.billing.proof', $p1))->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private');
