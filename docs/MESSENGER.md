@@ -38,4 +38,5 @@ Without approval (Standard Access) it works only for Pages whose admins have a r
 1. **Business Verification** (a registered business, e.g. DTI).
 2. **App Review** for `pages_messaging`, `pages_show_list` and `pages_manage_metadata`.
 
-Messenger needs the Pro plan (or a plan with the `messenger` feature).
+Messenger needs the Pro plan (or a plan with the `messenger` feature). If a business moves to a plan
+without it, its Page stays connected but new chats are not fetched until it upgrades again.
