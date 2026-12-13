@@ -46,3 +46,5 @@ mistakes. Use it rarely; it is audit-logged.
 Ask an accountant about BIR registration and official receipts. Vendra doesn't issue official receipts.
 
 To change prices, edit the plan in Control → Billing → Plans; businesses see the new price on their next payment.
+
+New businesses start on a 30-day Pro trial automatically; no payment is needed until it ends.
