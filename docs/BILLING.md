@@ -26,7 +26,7 @@ price changes apply to the next payment.
    - otherwise → starts today.
 5. If nothing arrived, **Reject** with a reason. The owner sees the reason and can send again.
 
-Every confirm, reject and screenshot view is in the audit log.
+Every confirm, reject and screenshot view is in the audit log. Owners can send only one payment at a time; a new one is possible after it is confirmed or rejected.
 
 ## Reminders, grace and Libre
 
