@@ -42,3 +42,5 @@ Messenger needs the Pro plan (or a plan with the `messenger` feature). If a busi
 without it, its Page stays connected but new chats are not fetched until it upgrades again.
 
 To stop Messenger for a business, the owner clicks **Disconnect** in Settings → Messenger; the token is deleted.
+
+The Page token never appears in Vendra after saving; it is stored encrypted and hidden from exports.
