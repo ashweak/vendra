@@ -41,6 +41,7 @@ Without approval (Standard Access) it works only for Pages whose admins have a r
 Messenger needs the Pro plan (or a plan with the `messenger` feature). If a business moves to a plan
 without it, its Page stays connected but new chats are not fetched until it upgrades again.
 
-To stop Messenger for a business, the owner clicks **Disconnect** in Settings → Messenger; the token is deleted.
+## Managing a connection
 
-The Page token never appears in Vendra after saving; it is stored encrypted and hidden from exports.
+- The Page token never appears in Vendra after saving; it is stored encrypted and hidden from exports.
+- To stop Messenger for a business, the owner clicks **Disconnect** in Settings → Messenger; the token is deleted.
