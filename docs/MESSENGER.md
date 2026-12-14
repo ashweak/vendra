@@ -29,6 +29,7 @@ The Messenger Platform itself is free.
 | Personal (user) token | Generate the token next to the Page instead. |
 | Invalid or expired | Generate a new token and paste all of it. |
 | Already connected to another business | That Page is linked elsewhere; disconnect it there first. |
+| Meta says the webhook couldn't be verified | The verify token differs from `FB_VERIFY_TOKEN`, or the server was asleep: open the site, wait for it to load, and try again. |
 
 ## 3. Before opening it to every business
 
