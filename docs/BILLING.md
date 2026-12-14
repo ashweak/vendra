@@ -11,7 +11,7 @@ money goes straight to the GCash or bank account set in *Control → Billing →
 | Starter | ₱299 / month, ₱2,990 / year | Owner + 3 | 500 | All | Custom look, gallery, reports, CSV import, no badge |
 | Pro | ₱699 / month, ₱6,990 / year | Owner + 10 | 2,000 | All | Everything, including Messenger |
 
-New businesses get a 30-day Pro trial. Prices, limits and features are edited in *Control → Billing → Plans*
+New businesses get a 30-day Pro trial automatically; no payment is needed until it ends. Prices, limits and features are edited in *Control → Billing → Plans*
 (passkey tap; super admin only). Limit and feature changes apply to every business on that plan at once;
 price changes apply to the next payment.
 
@@ -44,7 +44,3 @@ mistakes. Use it rarely; it is audit-logged.
 ## Before taking real money
 
 Ask an accountant about BIR registration and official receipts. Vendra doesn't issue official receipts.
-
-To change prices, edit the plan in Control → Billing → Plans; businesses see the new price on their next payment.
-
-New businesses start on a 30-day Pro trial automatically; no payment is needed until it ends.
