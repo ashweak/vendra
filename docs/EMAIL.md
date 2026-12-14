@@ -37,6 +37,8 @@ Where mail ports are open, any SMTP service works: `MAIL_MAILER=smtp` with `MAIL
 Sign-up and email changes still go through; the owner can use **Send the link again** on the verify page,
 which says plainly when sending failed.
 
-The free plan allows 300 emails a day. Past that, emails fail until the next day (the test button shows the error).
+## Limits and testing
 
-To stop sending real emails (for example while testing), set MAIL_MAILER=log and redeploy.
+- Brevo's free plan allows 300 emails a day. Past that, emails fail until the next day; the test button shows
+  the error.
+- To stop sending real emails (for example while testing), set `MAIL_MAILER=log` and redeploy.
