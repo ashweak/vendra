@@ -69,7 +69,8 @@ from the real app in GitHub Actions on every change to the script.
 - **Returning customers**: bookings, orders, the inbox and the customer list show "Returning · N visits"
   (finished bookings and completed orders), with a *Returning only* filter on *Customers*.
 - **Team sign-in security**: owners can require two-step sign-in for managers and staff, see who has it on, and
-  reset it for someone who lost their phone. Anyone who turns two-step on is always asked for a code.
+  reset it for someone who lost their phone. Anyone who turns two-step on is always asked for a code. See the
+  [two-step guide](docs/TWO_STEP.md).
   Setup shows a QR code to scan (the key stays with the account until confirmed), and codes go into six boxes
   that accept a pasted code or the phone's suggestion.
 - **Encrypted backups**: `php artisan vendra:backup` (nightly at 2:15 AM Manila) saves the database and uploaded files
